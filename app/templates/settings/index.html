@@ -1,0 +1,177 @@
+
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+
+{% block head %}
+<link href="{{ url_for('static', filename='css/settings.css') }}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="page-heading settings-heading">
+    <div>
+        <div class="eyebrow">ACCOUNT PREFERENCES</div>
+        <h1>Settings</h1>
+        <p>Kelola informasi akun, keamanan, dan tampilan KiosStok.</p>
+    </div>
+</div>
+
+<div class="settings-layout">
+
+    <!-- PROFILE SETTINGS -->
+    <section class="content-card settings-card" id="profile">
+        <div class="settings-card-heading">
+            <span class="settings-icon">
+                <i class="bi bi-person"></i>
+            </span>
+            <div>
+                <h2>Profile Settings</h2>
+                <p>Perbarui username yang digunakan untuk masuk ke KiosStok.</p>
+            </div>
+        </div>
+
+        <form method="post"
+              action="{{ url_for('settings.update_profile') }}"
+              class="settings-form">
+
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label for="settings-username" class="form-label">
+                Username
+            </label>
+
+            <input
+                id="settings-username"
+                class="form-control"
+                type="text"
+                name="username"
+                value="{{ current_user.username }}"
+                minlength="3"
+                maxlength="50"
+                autocomplete="username"
+                required
+            >
+
+            <div class="settings-help">
+                3–50 karakter. Gunakan huruf, angka, titik, garis bawah,
+                atau tanda hubung.
+            </div>
+
+            <div class="settings-actions">
+                <button class="btn btn-primary" type="submit">
+                    <i class="bi bi-check2"></i>
+                    Save Changes
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <!-- SECURITY SETTINGS -->
+    <section class="content-card settings-card" id="security">
+        <div class="settings-card-heading">
+            <span class="settings-icon">
+                <i class="bi bi-shield-lock"></i>
+            </span>
+            <div>
+                <h2>Security Settings</h2>
+                <p>Ganti password akun. Password baru harus minimal 8 karakter.</p>
+            </div>
+        </div>
+
+        <form method="post"
+              action="{{ url_for('settings.update_password') }}"
+              class="settings-form">
+
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label for="current-password" class="form-label">
+                Current Password
+            </label>
+
+            <input
+                id="current-password"
+                class="form-control"
+                type="password"
+                name="current_password"
+                autocomplete="current-password"
+                required
+            >
+
+            <label for="new-password" class="form-label">
+                New Password
+            </label>
+
+            <input
+                id="new-password"
+                class="form-control"
+                type="password"
+                name="new_password"
+                minlength="8"
+                autocomplete="new-password"
+                required
+            >
+
+            <label for="confirm-new-password" class="form-label">
+                Confirm New Password
+            </label>
+
+            <input
+                id="confirm-new-password"
+                class="form-control"
+                type="password"
+                name="confirm_password"
+                minlength="8"
+                autocomplete="new-password"
+                required
+            >
+
+            <div class="settings-actions">
+                <button class="btn btn-primary" type="submit">
+                    <i class="bi bi-key"></i>
+                    Update Password
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <!-- APPEARANCE SETTINGS -->
+    <section class="content-card settings-card" id="appearance">
+        <div class="settings-card-heading">
+            <span class="settings-icon">
+                <i class="bi bi-palette"></i>
+            </span>
+            <div>
+                <h2>Appearance Settings</h2>
+                <p>Pilih tema tampilan yang nyaman digunakan pada perangkat ini.</p>
+            </div>
+        </div>
+
+        <div class="appearance-options theme-switcher"
+             role="group"
+             aria-label="Choose appearance theme">
+
+            <button
+                type="button"
+                data-theme-value="light"
+                class="theme-option">
+                <i class="bi bi-sun"></i>
+                <span>Light Mode</span>
+            </button>
+
+            <button
+                type="button"
+                data-theme-value="dark"
+                class="theme-option">
+                <i class="bi bi-moon-stars"></i>
+                <span>Dark Mode</span>
+            </button>
+
+        </div>
+
+        <p class="settings-help appearance-help">
+            Pilihan tema tersimpan pada browser/perangkat ini dan akan
+            digunakan kembali saat KiosStok dibuka.
+        </p>
+    </section>
+
+</div>
+{% endblock %}

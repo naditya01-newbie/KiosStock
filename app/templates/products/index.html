@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Products & Variants{% endblock %}
+{% block breadcrumb %}Products &amp; Variants{% endblock %}
+{% block content %}
+<div class="page-heading-row">
+  <div><span class="eyebrow">INVENTORY CATALOG</span><h1>Products &amp; Variants</h1><p class="page-subtitle">Manage product details, variants, and stock levels.</p></div>
+  <a href="{{ url_for('products.create') }}" class="btn btn-primary-teal"><i class="bi bi-plus-lg"></i> Add product</a>
+</div>
+
+<form class="filter-toolbar" method="get" action="{{ url_for('products.index') }}">
+  <div class="search-field"><i class="bi bi-search"></i><input type="search" name="search" value="{{ search }}" placeholder="Search product or variant..."></div>
+  <select class="form-select filter-select" name="category" aria-label="Filter category"><option value="">All categories</option>{% for item in categories %}<option value="{{ item }}" {% if selected_category == item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select>
+  <select class="form-select filter-select" name="status" aria-label="Filter stock status"><option value="all" {% if selected_status == 'all' %}selected{% endif %}>All statuses</option><option value="low" {% if selected_status == 'low' %}selected{% endif %}>Low stock</option><option value="healthy" {% if selected_status == 'healthy' %}selected{% endif %}>Healthy stock</option></select>
+  <button class="btn btn-filter" type="submit">Filter</button>
+  {% if search or selected_category or selected_status != 'all' %}<a href="{{ url_for('products.index') }}" class="clear-filter">Clear</a>{% endif %}
+</form>
+
+<section class="content-card table-card">
+  <div class="table-card-heading"><div><h2>Product list</h2><p>{{ products|length }} product group(s) found.</p></div><span class="table-count"><i class="bi bi-box-seam"></i> Inventory</span></div>
+  {% if products %}
+    <div class="table-responsive">
+      <table class="table inventory-table align-middle">
+        <thead><tr><th>Product / Variant</th><th>Category</th><th>Unit</th><th>Current stock</th><th>Min. stock</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+        <tbody>
+        {% for product in products %}
+          {% for variant in variant_groups[product.product_id] %}
+          <tr>
+            <td><div class="product-name-cell"><span class="product-dot dot-{{ loop.index0 % 5 }}"><i class="bi bi-box"></i></span><span><strong>{{ product.product_name }}</strong><small>{{ variant.variant_name }}{% if variant.sku %} · SKU {{ variant.sku }}{% endif %}</small></span></div></td>
+            <td><span class="category-text">{{ product.category_name or 'Uncategorized' }}</span></td>
+            <td>{{ variant.unit }}</td>
+            <td><strong class="stock-number">{{ variant.current_stock|int if variant.current_stock == variant.current_stock|int else variant.current_stock }}</strong></td>
+            <td>{{ variant.min_stock|int if variant.min_stock == variant.min_stock|int else variant.min_stock }}</td>
+            <td>{% if variant.is_low_stock %}<span class="status-pill status-low">Low stock</span>{% else %}<span class="status-pill status-good">In stock</span>{% endif %}</td>
+            <td class="text-end"><a class="table-action" href="{{ url_for('products.edit', product_id=product.product_id) }}" title="Edit product"><i class="bi bi-pencil-square"></i></a><a class="table-action" href="{{ url_for('inventory.record', variant_id=variant.variant_id) }}" title="Record stock change"><i class="bi bi-arrow-left-right"></i></a></td>
+          </tr>
+          {% endfor %}
+          <tr class="product-group-footer"><td colspan="7"><span>{{ product.description or 'No product description' }}</span><span class="product-group-actions"><a href="{{ url_for('products.edit', product_id=product.product_id) }}">Edit product details <i class="bi bi-arrow-right"></i></a><form action="{{ url_for('products.delete', product_id=product.product_id) }}" method="post" onsubmit="return confirm('Delete this product? Products with stock history cannot be deleted.');"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit" class="product-delete-link">Delete product</button></form></span></td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state"><span class="empty-state-icon"><i class="bi bi-box"></i></span><strong>No products found</strong><span>Add your first product and its variants to start tracking inventory.</span><a class="btn btn-primary-teal" href="{{ url_for('products.create') }}"><i class="bi bi-plus-lg"></i> Add product</a></div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('products.index') }}">Products &amp; Variants</a> <span>/</span> {{ page_title }}{% endblock %}
+{% block content %}
+<div class="page-heading-row form-page-heading">
+  <div><span class="eyebrow">INVENTORY CATALOG</span><h1>{{ page_title }}</h1><p class="page-subtitle">{% if product %}Update product information and manage its variants.{% else %}Add a new product with its variants and opening stock.{% endif %}</p></div>
+  <a href="{{ url_for('products.index') }}" class="btn btn-soft"><i class="bi bi-arrow-left"></i> Back to products</a>
+</div>
+<form method="post" class="product-form-layout" data-product-form>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="product-form-main">
+    <section class="content-card form-card">
+      <div class="section-title-row"><div><span class="section-step">01</span><div><h2>Product information</h2><p>Enter the main details of this product.</p></div></div></div>
+      <div class="form-grid-two">
+        <div class="form-field"><label class="form-label" for="product_name">Product name <span class="required-mark">*</span></label><input class="form-control" id="product_name" name="product_name" maxlength="150" required placeholder="e.g. Basic T-Shirt" value="{{ product.product_name if product else request.form.get('product_name', '') }}"></div>
+        <div class="form-field"><label class="form-label" for="category_name">Category</label><input class="form-control" id="category_name" name="category_name" maxlength="80" placeholder="e.g. Clothing" value="{{ product.category_name if product else request.form.get('category_name', '') }}"></div>
+      </div>
+      <div class="form-field mt-3"><label class="form-label" for="description">Description (optional)</label><textarea class="form-control" id="description" name="description" rows="3" maxlength="255" placeholder="Add a short product description...">{{ product.description if product else request.form.get('description', '') }}</textarea></div>
+    </section>
+
+    <section class="content-card form-card variants-form-card">
+      <div class="section-title-row"><div><span class="section-step">02</span><div><h2>Product variants</h2><p>Track stock separately for every size, color, or type.</p></div></div><button type="button" class="btn btn-outline-teal btn-sm" data-add-variant><i class="bi bi-plus-lg"></i> Add variant</button></div>
+      <div class="variant-editor-head"><span>Variant name</span><span>SKU (optional)</span><span>Unit</span><span>{% if product %}Current stock{% else %}Opening stock{% endif %}</span><span>Min. stock</span><span></span></div>
+      <div id="variant-rows" class="variant-editor-rows">
+        {% if product %}
+          {% for variant in product.variants %}
+          <div class="variant-editor-row" data-variant-row>
+            <input type="hidden" name="variant_id[]" value="{{ variant.variant_id }}">
+            <input class="form-control" name="variant_name[]" value="{{ variant.variant_name }}" maxlength="100" placeholder="e.g. Black / M" required>
+            <input class="form-control" name="sku[]" value="{{ variant.sku or '' }}" maxlength="50" placeholder="SKU">
+            {% if variant.stock_updates %}<input class="form-control readonly-stock" value="{{ variant.unit }}" readonly title="Unit is locked because this variant has stock history"><input type="hidden" name="unit[]" value="{{ variant.unit }}">{% else %}<select class="form-select" name="unit[]">{% for unit in ['pcs', 'buah', 'pasang', 'lusin', 'pack', 'bungkus', 'set', 'kg', 'gram', 'meter'] %}<option value="{{ unit }}" {% if variant.unit == unit %}selected{% endif %}>{{ unit }}</option>{% endfor %}</select>{% endif %}
+            <input class="form-control readonly-stock" value="{{ variant.current_stock|int if variant.current_stock == variant.current_stock|int else variant.current_stock }}" readonly title="Change existing stock from Record Stock Change">
+            <input class="form-control" name="min_stock[]" type="number" min="0" step="0.01" value="{{ variant.min_stock }}" required>
+            <label class="remove-variant-label" title="Remove variant"><input type="checkbox" name="remove_variant[]" value="{{ variant.variant_id }}" data-remove-variant><i class="bi bi-trash3"></i></label>
+            <input type="hidden" name="opening_stock[]" value="0">
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="variant-editor-row" data-variant-row>
+            <input type="hidden" name="variant_id[]" value="">
+            <input class="form-control" name="variant_name[]" maxlength="100" placeholder="e.g. Black / M" required>
+            <input class="form-control" name="sku[]" maxlength="50" placeholder="SKU">
+            <select class="form-select" name="unit[]">{% for unit in ['pcs', 'buah', 'pasang', 'lusin', 'pack', 'bungkus', 'set', 'kg', 'gram', 'meter'] %}<option value="{{ unit }}">{{ unit }}</option>{% endfor %}</select>
+            <input class="form-control" name="opening_stock[]" type="number" min="0" step="0.01" value="0" required>
+            <input class="form-control" name="min_stock[]" type="number" min="0" step="0.01" value="0" required>
+            <button class="remove-new-variant" type="button" data-remove-new-variant title="Remove variant"><i class="bi bi-x-lg"></i></button>
+          </div>
+        {% endif %}
+      </div>
+      <div class="form-footnote"><i class="bi bi-info-circle"></i><span>{% if product %}Existing stock balances are read-only here. Use Record Stock Change to update stock so every change is recorded in history.{% else %}Positive opening stock is stored as INITIAL. If the opening count is 0, you can record the first count later using INITIAL.{% endif %}</span></div>
+    </section>
+  </div>
+  <aside class="product-form-side">
+    <section class="content-card side-info-card"><span class="side-info-icon"><i class="bi bi-lightbulb"></i></span><h3>Opening stock information</h3><p>Opening stock represents the physical quantity counted when a variant is first added.</p><ul><li>Count the physical items first.</li><li>Set a minimum stock level for reminders.</li><li>Use Record Stock Change for later updates.</li></ul></section>
+    <section class="content-card variant-summary-card"><h3>Variant summary</h3><div class="summary-mini-row"><span>Number of variants</span><strong data-variant-count>—</strong></div><div class="summary-mini-row"><span>New opening stock</span><strong data-opening-total>—</strong></div></section>
+    <div class="form-actions"><a class="btn btn-soft" href="{{ url_for('products.index') }}">Cancel</a><button class="btn btn-primary-teal" type="submit">{% if product %}Save changes{% else %}Save product{% endif %} <i class="bi bi-check2"></i></button></div>
+  </aside>
+</form>
+<template id="variant-row-template">
+  <div class="variant-editor-row" data-variant-row>
+    <input type="hidden" name="variant_id[]" value="">
+    <input class="form-control" name="variant_name[]" maxlength="100" placeholder="e.g. Black / M" required>
+    <input class="form-control" name="sku[]" maxlength="50" placeholder="SKU">
+    <select class="form-select" name="unit[]"><option value="pcs">pcs</option><option value="buah">buah</option><option value="pasang">pasang</option><option value="lusin">lusin</option><option value="pack">pack</option><option value="bungkus">bungkus</option><option value="set">set</option><option value="kg">kg</option><option value="gram">gram</option><option value="meter">meter</option></select>
+    <input class="form-control" name="opening_stock[]" type="number" min="0" step="0.01" value="0" required>
+    <input class="form-control" name="min_stock[]" type="number" min="0" step="0.01" value="0" required>
+    <button class="remove-new-variant" type="button" data-remove-new-variant title="Remove variant"><i class="bi bi-x-lg"></i></button>
+  </div>
+</template>
+{% endblock %}

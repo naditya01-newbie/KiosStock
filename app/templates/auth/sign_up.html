@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Sign Up{% endblock %}
+{% block auth_content %}
+<div class="auth-top-controls">
+  <button type="button" class="auth-theme-button" data-theme-value="light"><i class="bi bi-sun"></i><span>Light</span></button>
+  <button type="button" class="auth-theme-button" data-theme-value="dark"><i class="bi bi-moon-stars"></i><span>Dark</span></button>
+</div>
+<div class="auth-layout">
+  <section class="auth-brand-panel signup-brand-panel">
+    <div class="auth-brand-orbit orbit-one"></div><div class="auth-brand-orbit orbit-two"></div>
+    <a href="{{ url_for('auth.sign_in') }}" class="auth-brand-name"><span class="brand-mark">K</span><span>KiosStok</span></a>
+    <div class="auth-illustration signup-illustration" aria-hidden="true">
+      <div class="stack-card stack-back"></div>
+      <div class="stack-card stack-middle"></div>
+      <div class="stack-card stack-front"><i class="bi bi-check-lg"></i></div>
+    </div>
+    <div class="auth-brand-copy">
+      <h1>Create your account.<br>Keep your stock organized.</h1>
+      <p>Set up an account to record incoming stock, deduct items sold, and monitor every update.</p>
+    </div>
+    <div class="auth-brand-footer">INVENTORY TRACKING &amp; MONITORING SYSTEM</div>
+  </section>
+  <section class="auth-form-panel">
+    <div class="auth-form-wrap signup-form-wrap">
+      <div class="auth-form-heading">
+        <span class="eyebrow">GET STARTED</span>
+        <h2>Create an account</h2>
+        <p>Register to start managing your kiosk inventory.</p>
+      </div>
+      <form method="post" class="auth-form" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-field">
+          <label for="username" class="form-label">Username</label>
+          <input class="form-control" id="username" name="username" type="text" placeholder="Choose a username" autocomplete="username" required minlength="3" maxlength="50" pattern="[A-Za-z0-9._-]+" value="{{ request.form.get('username', '') }}">
+          <div class="form-hint">3–50 characters. Letters, numbers, dots, underscores, and hyphens.</div>
+        </div>
+        <div class="form-field">
+          <label for="password" class="form-label">Password</label>
+          <div class="password-wrap">
+            <input class="form-control" id="password" name="password" type="password" placeholder="Create a password" autocomplete="new-password" required minlength="8">
+            <button type="button" class="password-toggle" data-password-toggle="password" aria-label="Show password"><i class="bi bi-eye"></i></button>
+          </div>
+          <div class="form-hint">Use at least 8 characters.</div>
+        </div>
+        <div class="form-field">
+          <label for="confirm_password" class="form-label">Confirm password</label>
+          <div class="password-wrap">
+            <input class="form-control" id="confirm_password" name="confirm_password" type="password" placeholder="Re-enter your password" autocomplete="new-password" required minlength="8">
+            <button type="button" class="password-toggle" data-password-toggle="confirm_password" aria-label="Show password"><i class="bi bi-eye"></i></button>
+          </div>
+        </div>
+        <div class="auth-info-note"><i class="bi bi-shield-check"></i><span><strong>Shared kiosk inventory</strong><small>Registered users access the same inventory records.</small></span></div>
+        <button class="btn btn-primary-teal w-100 auth-submit" type="submit">Create account <i class="bi bi-arrow-right"></i></button>
+      </form>
+      <p class="auth-switch-text">Already have an account? <a href="{{ url_for('auth.sign_in') }}">Sign In</a></p>
+      <div class="auth-form-footer">Inventory Tracking &amp; Monitoring System</div>
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+<header class="topbar">
+  <div class="topbar-heading">
+    <div class="breadcrumb-line">Pages <span>/</span> <strong>{% if request.endpoint == 'products.index' %}Products &amp; Variants{% elif request.endpoint in ['products.create', 'products.edit'] %}{{ 'Add Product' if request.endpoint == 'products.create' else 'Edit Product' }}{% elif request.endpoint == 'inventory.record' %}Record Stock Change{% elif request.endpoint == 'inventory.history' %}Stock History{% else %}Dashboard{% endif %}</strong></div>
+    <div class="topbar-mobile-brand"><span class="brand-mark brand-mark-small">K</span><strong>KiosStok</strong></div>
+  </div>
+  <div class="topbar-actions">
+    <form class="global-search" action="{{ url_for('products.index') }}" method="get" role="search">
+      <i class="bi bi-search"></i>
+      <input type="search" name="search" placeholder="Search products or variants..." aria-label="Search products or variants">
+      <kbd>⌘ K</kbd>
+    </form>
+    <button type="button" class="icon-button desktop-theme-toggle" data-theme-toggle aria-label="Switch to dark mode" title="Toggle theme">
+      <i class="bi bi-moon-stars"></i>
+    </button>
+    <button type="button" class="icon-button mobile-theme-toggle" data-theme-toggle aria-label="Toggle color theme" title="Toggle theme"><i class="bi bi-moon-stars"></i></button>
+    <span class="avatar topbar-avatar" title="{{ current_user.username }}">{{ current_user.username[:1]|upper }}</span>
+  </div>
+</header>
