@@ -13,12 +13,38 @@
 </div>
 <div class="auth-layout">
   <section class="auth-brand-panel signup-brand-panel">
+    <div class="auth-brand-grid" aria-hidden="true"></div>
+    <div class="auth-brand-glow glow-one" aria-hidden="true"></div>
+    <div class="auth-brand-glow glow-two" aria-hidden="true"></div>
     <div class="auth-brand-orbit orbit-one"></div><div class="auth-brand-orbit orbit-two"></div>
-    <a href="{{ url_for('auth.sign_in') }}" class="auth-brand-name"><span class="brand-mark">K</span><span>KiosStok</span></a>
-    <div class="auth-illustration signup-illustration" aria-hidden="true">
-      <div class="stack-card stack-back"></div>
-      <div class="stack-card stack-middle"></div>
-      <div class="stack-card stack-front"><i class="bi bi-check-lg"></i></div>
+    <div class="auth-brand-top">
+      <a href="{{ url_for('auth.sign_in') }}" class="auth-brand-name"><span class="brand-mark">K</span><span>KiosStok</span></a>
+      <span class="auth-live-pill"><i class="bi bi-stars"></i> {{ t('auth.visual.setup_badge') }}</span>
+    </div>
+    <div class="auth-showcase" aria-hidden="true">
+      <div class="showcase-card showcase-steps">
+        <div class="showcase-step">
+          <span class="step-badge step-badge-teal"><i class="bi bi-person-check-fill"></i></span>
+          <div class="step-copy">
+            <strong>{{ t('auth.visual.step1_title') }}</strong>
+            <small>{{ t('auth.visual.step1_desc') }}</small>
+          </div>
+        </div>
+        <div class="showcase-step">
+          <span class="step-badge step-badge-sky"><i class="bi bi-box-seam-fill"></i></span>
+          <div class="step-copy">
+            <strong>{{ t('auth.visual.step2_title') }}</strong>
+            <small>{{ t('auth.visual.step2_desc') }}</small>
+          </div>
+        </div>
+        <div class="showcase-step">
+          <span class="step-badge step-badge-amber"><i class="bi bi-bar-chart-fill"></i></span>
+          <div class="step-copy">
+            <strong>{{ t('auth.visual.step3_title') }}</strong>
+            <small>{{ t('auth.visual.step3_desc') }}</small>
+          </div>
+        </div>
+      </div>
     </div>
     <div class="auth-brand-copy">
       <h1>{{ t('auth.signup.hero_line1') }}<br>{{ t('auth.signup.hero_line2') }}</h1>
@@ -37,12 +63,16 @@
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="form-field">
           <label for="username" class="form-label">{{ t('auth.username') }}</label>
-          <input class="form-control" id="username" name="username" type="text" placeholder="{{ t('auth.signup.username_placeholder') }}" autocomplete="username" required minlength="3" maxlength="50" pattern="[A-Za-z0-9._-]+" value="{{ request.form.get('username', '') }}">
+          <div class="input-icon-wrap">
+            <i class="bi bi-person input-lead-icon" aria-hidden="true"></i>
+            <input class="form-control" id="username" name="username" type="text" placeholder="{{ t('auth.signup.username_placeholder') }}" autocomplete="username" required minlength="3" maxlength="50" pattern="[A-Za-z0-9._-]+" value="{{ request.form.get('username', '') }}">
+          </div>
           <div class="form-hint">{{ t('auth.signup.username_hint') }}</div>
         </div>
         <div class="form-field">
           <label for="password" class="form-label">{{ t('auth.password') }}</label>
-          <div class="password-wrap">
+          <div class="password-wrap input-icon-wrap">
+            <i class="bi bi-lock input-lead-icon" aria-hidden="true"></i>
             <input class="form-control" id="password" name="password" type="password" placeholder="{{ t('auth.signup.password_placeholder') }}" autocomplete="new-password" required minlength="8">
             <button type="button" class="password-toggle" data-password-toggle="password" aria-label="{{ t('auth.show_password') }}"><i class="bi bi-eye"></i></button>
           </div>
@@ -50,7 +80,8 @@
         </div>
         <div class="form-field">
           <label for="confirm_password" class="form-label">{{ t('auth.signup.confirm_password') }}</label>
-          <div class="password-wrap">
+          <div class="password-wrap input-icon-wrap">
+            <i class="bi bi-shield-lock input-lead-icon" aria-hidden="true"></i>
             <input class="form-control" id="confirm_password" name="confirm_password" type="password" placeholder="{{ t('auth.signup.confirm_placeholder') }}" autocomplete="new-password" required minlength="8">
             <button type="button" class="password-toggle" data-password-toggle="confirm_password" aria-label="{{ t('auth.show_password') }}"><i class="bi bi-eye"></i></button>
           </div>

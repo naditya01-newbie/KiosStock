@@ -13,16 +13,46 @@
 </div>
 <div class="auth-layout">
   <section class="auth-brand-panel">
+    <div class="auth-brand-grid" aria-hidden="true"></div>
+    <div class="auth-brand-glow glow-one" aria-hidden="true"></div>
+    <div class="auth-brand-glow glow-two" aria-hidden="true"></div>
     <div class="auth-brand-orbit orbit-one"></div><div class="auth-brand-orbit orbit-two"></div>
-    <a href="{{ url_for('auth.sign_in') }}" class="auth-brand-name"><span class="brand-mark">K</span><span>KiosStok</span></a>
-    <div class="auth-illustration" aria-hidden="true">
-      <div class="stack-card stack-back"></div>
-      <div class="stack-card stack-middle"></div>
-      <div class="stack-card stack-front"><span>K</span></div>
+    <div class="auth-brand-top">
+      <a href="{{ url_for('auth.sign_in') }}" class="auth-brand-name"><span class="brand-mark">K</span><span>KiosStok</span></a>
+      <span class="auth-live-pill"><span class="live-dot"></span>{{ t('auth.visual.live_badge') }}</span>
+    </div>
+    <div class="auth-showcase" aria-hidden="true">
+      <div class="showcase-card">
+        <div class="showcase-head">
+          <div>
+            <span class="showcase-kicker">{{ t('auth.visual.chart_title') }}</span>
+            <strong class="showcase-metric">+148 <span>pcs</span></strong>
+          </div>
+          <span class="showcase-trend"><i class="bi bi-graph-up-arrow"></i> +24%</span>
+        </div>
+        <div class="showcase-bars">
+          <div class="bar-pair"><span class="bar-in" style="height: 58%"></span><span class="bar-out" style="height: 26%"></span></div>
+          <div class="bar-pair"><span class="bar-in" style="height: 42%"></span><span class="bar-out" style="height: 48%"></span></div>
+          <div class="bar-pair"><span class="bar-in" style="height: 86%"></span><span class="bar-out" style="height: 30%"></span></div>
+          <div class="bar-pair"><span class="bar-in" style="height: 34%"></span><span class="bar-out" style="height: 62%"></span></div>
+          <div class="bar-pair"><span class="bar-in" style="height: 70%"></span><span class="bar-out" style="height: 38%"></span></div>
+          <div class="bar-pair"><span class="bar-in" style="height: 94%"></span><span class="bar-out" style="height: 44%"></span></div>
+          <div class="bar-pair"><span class="bar-in" style="height: 52%"></span><span class="bar-out" style="height: 22%"></span></div>
+        </div>
+        <div class="showcase-chips">
+          <span class="showcase-chip chip-teal"><i class="bi bi-arrow-down-left-circle-fill"></i> {{ t('auth.visual.stat_in') }}</span>
+          <span class="showcase-chip chip-amber"><i class="bi bi-exclamation-triangle-fill"></i> {{ t('auth.visual.stat_low') }}</span>
+        </div>
+      </div>
     </div>
     <div class="auth-brand-copy">
       <h1>{{ t('auth.signin.hero_line1') }}<br>{{ t('auth.signin.hero_line2') }}</h1>
       <p>{{ t('auth.signin.hero_desc') }}</p>
+      <div class="auth-feature-pills">
+        <span><i class="bi bi-layers"></i> {{ t('auth.visual.feat_variants') }}</span>
+        <span><i class="bi bi-bar-chart-line"></i> {{ t('auth.visual.feat_analytics') }}</span>
+        <span><i class="bi bi-bell"></i> {{ t('auth.visual.feat_alerts') }}</span>
+      </div>
     </div>
     <div class="auth-brand-footer">{{ t('auth.brand_footer') }}</div>
   </section>
@@ -37,18 +67,22 @@
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <div class="form-field">
           <label for="username" class="form-label">{{ t('auth.username') }}</label>
-          <input class="form-control" id="username" name="username" type="text" placeholder="{{ t('auth.username_placeholder') }}" autocomplete="username" required maxlength="50" value="{{ request.form.get('username', '') }}">
+          <div class="input-icon-wrap">
+            <i class="bi bi-person input-lead-icon" aria-hidden="true"></i>
+            <input class="form-control" id="username" name="username" type="text" placeholder="{{ t('auth.username_placeholder') }}" autocomplete="username" required maxlength="50" value="{{ request.form.get('username', '') }}">
+          </div>
         </div>
         <div class="form-field">
           <label for="password" class="form-label">{{ t('auth.password') }}</label>
-          <div class="password-wrap">
+          <div class="password-wrap input-icon-wrap">
+            <i class="bi bi-lock input-lead-icon" aria-hidden="true"></i>
             <input class="form-control" id="password" name="password" type="password" placeholder="{{ t('auth.password_placeholder') }}" autocomplete="current-password" required>
             <button type="button" class="password-toggle" data-password-toggle="password" aria-label="{{ t('auth.show_password') }}"><i class="bi bi-eye"></i></button>
           </div>
         </div>
         <div class="auth-form-options">
           <label class="check-label"><input type="checkbox" name="remember"><span>{{ t('auth.remember_me') }}</span></label>
-          <span class="muted-small">{{ t('auth.secure_access') }}</span>
+          <span class="muted-small"><i class="bi bi-shield-check"></i> {{ t('auth.secure_access') }}</span>
         </div>
         <button class="btn btn-primary-teal w-100 auth-submit" type="submit">{{ t('auth.signin.submit') }} <i class="bi bi-arrow-right"></i></button>
       </form>
