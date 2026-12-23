@@ -3,6 +3,19 @@
 
   const root = document.documentElement;
   const themeKey = 'kiosstok-theme';
+  let i18n = {};
+  try {
+    const raw = document.getElementById('kiosstok-i18n')?.textContent;
+    if (raw) i18n = JSON.parse(raw);
+  } catch (_) { /* Fallback to defaults below. */ }
+
+  const msg = (key, fallback, vars = {}) => {
+    let text = i18n[key] || fallback;
+    Object.entries(vars).forEach(([k, v]) => {
+      text = text.replace(`{${k}}`, String(v));
+    });
+    return text;
+  };
 
   function applyTheme(theme) {
     const nextTheme = theme === 'dark' ? 'dark' : 'light';
@@ -17,7 +30,12 @@
     document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
       const icon = button.querySelector('i');
       if (icon) icon.className = nextTheme === 'light' ? 'bi bi-moon-stars' : 'bi bi-sun';
-      button.setAttribute('aria-label', nextTheme === 'light' ? 'Switch to dark mode' : 'Switch to light mode');
+      button.setAttribute(
+        'aria-label',
+        nextTheme === 'light'
+          ? msg('switchToDark', 'Switch to dark mode')
+          : msg('switchToLight', 'Switch to light mode')
+      );
     });
   }
 
@@ -35,7 +53,10 @@
         const reveal = input.type === 'password';
         input.type = reveal ? 'text' : 'password';
         passwordToggle.innerHTML = `<i class="bi ${reveal ? 'bi-eye-slash' : 'bi-eye'}"></i>`;
-        passwordToggle.setAttribute('aria-label', reveal ? 'Hide password' : 'Show password');
+        passwordToggle.setAttribute(
+          'aria-label',
+          reveal ? msg('hidePassword', 'Hide password') : msg('showPassword', 'Show password')
+        );
       }
     }
 
@@ -64,6 +85,23 @@
     if (event.target.closest('[data-product-form]')) updateVariantSummary();
     if (event.target.matches('[data-stock-quantity]')) updateStockPreview();
   });
+
+  const deleteModal = document.getElementById('deleteProductModal');
+  if (deleteModal) {
+    deleteModal.addEventListener('show.bs.modal', (event) => {
+      const trigger = event.relatedTarget;
+      if (!trigger) return;
+      const url = trigger.getAttribute('data-delete-url') || '';
+      const name = trigger.getAttribute('data-delete-name') || '';
+      const form = document.getElementById('deleteProductForm');
+      const body = deleteModal.querySelector('[data-delete-modal-body]');
+      if (form) form.setAttribute('action', url);
+      if (body) {
+        const tpl = body.getAttribute('data-template') || '';
+        body.textContent = tpl.replace('__NAME__', name);
+      }
+    });
+  }
 
   function addVariantRow() {
     const template = document.getElementById('variant-row-template');
@@ -109,10 +147,10 @@
     const adjustmentField = form.querySelector('[data-adjustment-field]');
     const noteRequired = form.querySelector('[data-note-required]');
     const noteInput = form.querySelector('#notes');
-    const unit = selected?.dataset.unit || 'unit(s)';
+    const unit = selected?.dataset.unit || msg('unitDefault', 'unit(s)');
     const before = Number(selected?.dataset.current || 0);
-    const product = selected?.dataset.product || 'Select a variant';
-    const variant = selected?.dataset.variant || 'Choose a product variant to see its stock.';
+    const product = selected?.dataset.product || msg('previewSelect', 'Select a variant');
+    const variant = selected?.dataset.variant || msg('previewSelectDesc', 'Choose a product variant to see its stock.');
 
     if (adjustmentField) adjustmentField.hidden = type !== 'ADJUSTMENT';
     if (noteRequired) noteRequired.hidden = type !== 'ADJUSTMENT';
@@ -136,7 +174,7 @@
     const variantTarget = form.querySelector('[data-preview-variant]');
     const status = form.querySelector('[data-preview-status]');
     if (productTarget) productTarget.textContent = product;
-    if (variantTarget) variantTarget.textContent = selected?.value ? `${variant} · ${unit}` : 'Choose a product variant to see its stock.';
+    if (variantTarget) variantTarget.textContent = selected?.value ? `${variant} · ${unit}` : msg('previewSelectDesc', 'Choose a product variant to see its stock.');
     if (beforeTarget) beforeTarget.textContent = selected?.value ? `${fmt(before)} ${unit}` : '—';
     if (changeTarget) {
       changeTarget.textContent = selected?.value && qty > 0 ? `${sign}${fmt(change)} ${unit}` : '—';
@@ -146,12 +184,25 @@
 
     if (status) {
       status.classList.remove('invalid');
-      let message = 'Complete the form to preview the stock change.';
+      let message = msg('previewHint', 'Complete the form to preview the stock change.');
       let icon = 'bi-info-circle';
-      if (!selected?.value) message = 'Select a product variant to preview its stock.';
-      else if (type === 'INITIAL' && before !== 0) { message = 'Initial stock can only be recorded once for a new variant.'; icon = 'bi-exclamation-triangle'; status.classList.add('invalid'); }
-      else if (qty > 0 && after < 0) { message = `Not enough stock. Available balance is ${fmt(before)} ${unit}.`; icon = 'bi-exclamation-triangle'; status.classList.add('invalid'); }
-      else if (qty > 0) { message = 'Preview looks valid. The stock balance and history will be saved together.'; icon = 'bi-check-circle'; }
+      if (!selected?.value) {
+        message = msg('previewSelectHint', 'Select a product variant to preview its stock.');
+      } else if (type === 'INITIAL' && before !== 0) {
+        message = msg('previewInitialInvalid', 'Initial stock can only be recorded once for a new variant.');
+        icon = 'bi-exclamation-triangle';
+        status.classList.add('invalid');
+      } else if (qty > 0 && after < 0) {
+        message = msg('previewInsufficient', 'Not enough stock. Available balance is {available} {unit}.', {
+          available: fmt(before),
+          unit,
+        });
+        icon = 'bi-exclamation-triangle';
+        status.classList.add('invalid');
+      } else if (qty > 0) {
+        message = msg('previewValid', 'Preview looks valid. The stock balance and history will be saved together.');
+        icon = 'bi-check-circle';
+      }
       status.innerHTML = `<i class="bi ${icon}"></i><span>${message}</span>`;
     }
   }

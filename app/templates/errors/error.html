@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}{{ error_code }} — {{ error_title }}{% endblock %}
+
+{% block content %}
+<div class="error-page-wrap">
+  <section class="content-card error-card">
+    <div class="error-code-badge">{{ error_code }}</div>
+    <span class="error-icon"><i class="bi {% if error_code == 404 %}bi-compass{% else %}bi-exclamation-octagon{% endif %}"></i></span>
+    <h1>{{ error_title }}</h1>
+    <p>{{ error_description }}</p>
+    <div class="error-actions">
+      <a href="{{ url_for('dashboard.index') }}" class="btn btn-primary-teal"><i class="bi bi-house-door"></i> {{ t('error.back_dashboard') }}</a>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block auth_content %}
+<div class="error-page-wrap error-page-guest">
+  <section class="content-card error-card">
+    <div class="error-code-badge">{{ error_code }}</div>
+    <span class="error-icon"><i class="bi {% if error_code == 404 %}bi-compass{% else %}bi-exclamation-octagon{% endif %}"></i></span>
+    <h1>{{ error_title }}</h1>
+    <p>{{ error_description }}</p>
+    <div class="error-actions">
+      <a href="{{ url_for('auth.sign_in') }}" class="btn btn-primary-teal"><i class="bi bi-box-arrow-in-right"></i> {{ t('error.back_signin') }}</a>
+    </div>
+  </section>
+</div>
+{% endblock %}

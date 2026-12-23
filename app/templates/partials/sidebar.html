@@ -3,25 +3,25 @@
     <span class="brand-mark">K</span>
     <span class="brand-name">KiosStok</span>
   </a>
-  <div class="sidebar-caption">INVENTORY MANAGEMENT</div>
+  <div class="sidebar-caption">{{ t('nav.caption') }}</div>
   <nav class="sidebar-nav" aria-label="Main navigation">
-    <a href="{{ url_for('dashboard.index') }}" class="sidebar-link {% if request.endpoint == 'dashboard.index' %}active{% endif %}"><i class="bi bi-grid-1x2-fill"></i><span>Dashboard</span></a>
-    <a href="{{ url_for('products.index') }}" class="sidebar-link {% if request.endpoint in ['products.index', 'products.create', 'products.edit'] %}active{% endif %}"><i class="bi bi-box-seam"></i><span>Products &amp; Variants</span></a>
-    <a href="{{ url_for('inventory.record') }}" class="sidebar-link {% if request.endpoint == 'inventory.record' %}active{% endif %}"><i class="bi bi-plus-circle"></i><span>Record Stock Change</span></a>
-    <a href="{{ url_for('inventory.history') }}" class="sidebar-link {% if request.endpoint == 'inventory.history' %}active{% endif %}"><i class="bi bi-clock-history"></i><span>Stock History</span></a>
+    <a href="{{ url_for('dashboard.index') }}" class="sidebar-link {% if request.endpoint == 'dashboard.index' %}active{% endif %}"><i class="bi bi-grid-1x2-fill"></i><span>{{ t('nav.dashboard') }}</span></a>
+    <a href="{{ url_for('products.index') }}" class="sidebar-link {% if request.endpoint in ['products.index', 'products.create', 'products.edit'] %}active{% endif %}"><i class="bi bi-box-seam"></i><span>{{ t('nav.products') }}</span></a>
+    <a href="{{ url_for('inventory.record') }}" class="sidebar-link {% if request.endpoint == 'inventory.record' %}active{% endif %}"><i class="bi bi-plus-circle"></i><span>{{ t('nav.record') }}</span></a>
+    <a href="{{ url_for('inventory.history') }}" class="sidebar-link {% if request.endpoint == 'inventory.history' %}active{% endif %}"><i class="bi bi-clock-history"></i><span>{{ t('nav.history') }}</span></a>
     <a href="{{ url_for('settings.index') }}" class="sidebar-link {% if request.endpoint == 'settings.index' %}active{% endif %}">
       <i class="bi bi-gear"></i>
-      <span>Settings</span>
+      <span>{{ t('nav.settings') }}</span>
     </a>
   </nav>
 
   <div class="sidebar-bottom">
     <div class="sidebar-user">
       <span class="avatar avatar-small">{{ current_user.username[:1]|upper }}</span>
-      <span class="sidebar-user-copy"><strong>{{ current_user.username }}</strong><small>Kiosk Manager</small></span>
+      <span class="sidebar-user-copy"><strong>{{ current_user.username }}</strong><small>{{ t('nav.kiosk_manager') }}</small></span>
       <form action="{{ url_for('auth.sign_out') }}" method="post">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button class="icon-button signout-button" type="submit" title="Sign out" aria-label="Sign out"><i class="bi bi-box-arrow-right"></i></button>
+        <button class="icon-button signout-button" type="submit" title="{{ t('nav.sign_out') }}" aria-label="{{ t('nav.sign_out') }}"><i class="bi bi-box-arrow-right"></i></button>
       </form>
     </div>
   </div>

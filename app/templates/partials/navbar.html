@@ -1,18 +1,26 @@
 <header class="topbar">
   <div class="topbar-heading">
-    <div class="breadcrumb-line">Pages <span>/</span> <strong>{% if request.endpoint == 'products.index' %}Products &amp; Variants{% elif request.endpoint in ['products.create', 'products.edit'] %}{{ 'Add Product' if request.endpoint == 'products.create' else 'Edit Product' }}{% elif request.endpoint == 'inventory.record' %}Record Stock Change{% elif request.endpoint == 'inventory.history' %}Stock History{% else %}Dashboard{% endif %}</strong></div>
+    <div class="breadcrumb-line">{{ t('nav.pages') }} <span>/</span> <strong>{% if request.endpoint == 'products.index' %}{{ t('nav.products') }}{% elif request.endpoint == 'products.create' %}{{ t('product_form.add_title') }}{% elif request.endpoint == 'products.edit' %}{{ t('product_form.edit_title') }}{% elif request.endpoint == 'inventory.record' %}{{ t('nav.record') }}{% elif request.endpoint == 'inventory.history' %}{{ t('nav.history') }}{% elif request.endpoint == 'settings.index' %}{{ t('nav.settings') }}{% elif error_code is defined %}{{ error_code }}{% else %}{{ t('nav.dashboard') }}{% endif %}</strong></div>
     <div class="topbar-mobile-brand"><span class="brand-mark brand-mark-small">K</span><strong>KiosStok</strong></div>
   </div>
   <div class="topbar-actions">
     <form class="global-search" action="{{ url_for('products.index') }}" method="get" role="search">
       <i class="bi bi-search"></i>
-      <input type="search" name="search" placeholder="Search products or variants..." aria-label="Search products or variants">
+      <input type="search" name="search" placeholder="{{ t('nav.search_placeholder') }}" aria-label="{{ t('nav.search_aria') }}">
       <kbd>⌘ K</kbd>
     </form>
-    <button type="button" class="icon-button desktop-theme-toggle" data-theme-toggle aria-label="Switch to dark mode" title="Toggle theme">
+    <form class="lang-toggle-form" action="{{ url_for('set_language') }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="lang" value="{{ 'id' if current_lang == 'en' else 'en' }}">
+      <button type="submit" class="lang-toggle-btn" title="{{ t('nav.switch_language') }}" aria-label="{{ t('nav.switch_language') }}">
+        <i class="bi bi-translate"></i>
+        <span>{{ current_lang|upper }}</span>
+      </button>
+    </form>
+    <button type="button" class="icon-button desktop-theme-toggle" data-theme-toggle aria-label="{{ t('nav.switch_to_dark') }}" title="{{ t('nav.toggle_theme') }}">
       <i class="bi bi-moon-stars"></i>
     </button>
-    <button type="button" class="icon-button mobile-theme-toggle" data-theme-toggle aria-label="Toggle color theme" title="Toggle theme"><i class="bi bi-moon-stars"></i></button>
-    <span class="avatar topbar-avatar" title="{{ current_user.username }}">{{ current_user.username[:1]|upper }}</span>
+    <button type="button" class="icon-button mobile-theme-toggle" data-theme-toggle aria-label="{{ t('nav.toggle_theme') }}" title="{{ t('nav.toggle_theme') }}"><i class="bi bi-moon-stars"></i></button>
+    <a href="{{ url_for('settings.index') }}" class="avatar topbar-avatar" title="{{ current_user.username }}">{{ current_user.username[:1]|upper }}</a>
   </div>
 </header>

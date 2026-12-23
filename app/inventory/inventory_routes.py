@@ -7,6 +7,7 @@ from flask_login import current_user, login_required
 from sqlalchemy import or_
 
 from ..extensions import db
+from ..i18n import t
 from ..models import Product, ProductVariant, StockUpdate, User
 from ..services.stock_service import apply_stock_change, StockValidationError
 
@@ -44,14 +45,18 @@ def record():
                 adjustment_direction=direction,
             )
             flash(
-                f"Stock updated. New balance: {Decimal(update.stock_after).normalize()} {update.variant.unit}.",
+                t(
+                    "flash.stock_updated",
+                    balance=Decimal(update.stock_after).normalize(),
+                    unit=update.variant.unit,
+                ),
                 "success",
             )
             return redirect(url_for("inventory.history"))
         except StockValidationError as exc:
             flash(str(exc), "danger")
         except Exception:
-            flash("The stock update could not be saved. No partial stock change was kept.", "danger")
+            flash(t("flash.stock_save_failed"), "danger")
 
     return render_template(
         "inventory/record.html", variants=variants, selected_variant_id=selected_variant_id
@@ -86,7 +91,7 @@ def history():
         start = date.fromisoformat(date_from) if date_from else None
         end = date.fromisoformat(date_to) if date_to else None
         if start and end and end < start:
-            flash("The end date cannot be earlier than the start date.", "warning")
+            flash(t("flash.end_before_start"), "warning")
         else:
             if start or end:
                 local_start = start or date(2000, 1, 1)
@@ -94,7 +99,7 @@ def history():
                 start_utc, end_utc = _local_date_bounds(local_start, local_end)
                 query = query.filter(StockUpdate.update_date >= start_utc, StockUpdate.update_date < end_utc)
     except ValueError:
-        flash("Invalid date filter. Please choose valid dates.", "warning")
+        flash(t("flash.invalid_date_filter"), "warning")
 
     updates = query.order_by(StockUpdate.update_date.desc(), StockUpdate.stock_update_id.desc()).limit(250).all()
     users = User.query.order_by(User.username.asc()).all()

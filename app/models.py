@@ -86,6 +86,10 @@ class ProductVariant(db.Model):
     stock_updates = db.relationship("StockUpdate", back_populates="variant", lazy="select")
 
     @property
+    def is_out_of_stock(self):
+        return Decimal(self.current_stock or 0) <= 0
+
+    @property
     def is_low_stock(self):
         return Decimal(self.current_stock or 0) <= Decimal(self.min_stock or 0)
 

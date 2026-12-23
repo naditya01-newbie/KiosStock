@@ -1,6 +1,5 @@
-
 {% extends "base.html" %}
-{% block title %}Settings{% endblock %}
+{% block title %}{{ t('settings.title') }}{% endblock %}
 
 {% block head %}
 <link href="{{ url_for('static', filename='css/settings.css') }}" rel="stylesheet">
@@ -9,9 +8,9 @@
 {% block content %}
 <div class="page-heading settings-heading">
     <div>
-        <div class="eyebrow">ACCOUNT PREFERENCES</div>
-        <h1>Settings</h1>
-        <p>Kelola informasi akun, keamanan, dan tampilan KiosStok.</p>
+        <div class="eyebrow">{{ t('settings.eyebrow') }}</div>
+        <h1>{{ t('settings.title') }}</h1>
+        <p>{{ t('settings.subtitle') }}</p>
     </div>
 </div>
 
@@ -24,8 +23,8 @@
                 <i class="bi bi-person"></i>
             </span>
             <div>
-                <h2>Profile Settings</h2>
-                <p>Perbarui username yang digunakan untuk masuk ke KiosStok.</p>
+                <h2>{{ t('settings.profile_title') }}</h2>
+                <p>{{ t('settings.profile_desc') }}</p>
             </div>
         </div>
 
@@ -36,7 +35,7 @@
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
             <label for="settings-username" class="form-label">
-                Username
+                {{ t('auth.username') }}
             </label>
 
             <input
@@ -52,14 +51,13 @@
             >
 
             <div class="settings-help">
-                3–50 karakter. Gunakan huruf, angka, titik, garis bawah,
-                atau tanda hubung.
+                {{ t('settings.username_help') }}
             </div>
 
             <div class="settings-actions">
-                <button class="btn btn-primary" type="submit">
+                <button class="btn btn-primary-teal" type="submit">
                     <i class="bi bi-check2"></i>
-                    Save Changes
+                    {{ t('settings.save_changes') }}
                 </button>
             </div>
         </form>
@@ -72,8 +70,8 @@
                 <i class="bi bi-shield-lock"></i>
             </span>
             <div>
-                <h2>Security Settings</h2>
-                <p>Ganti password akun. Password baru harus minimal 8 karakter.</p>
+                <h2>{{ t('settings.security_title') }}</h2>
+                <p>{{ t('settings.security_desc') }}</p>
             </div>
         </div>
 
@@ -84,7 +82,7 @@
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
             <label for="current-password" class="form-label">
-                Current Password
+                {{ t('settings.current_password') }}
             </label>
 
             <input
@@ -97,7 +95,7 @@
             >
 
             <label for="new-password" class="form-label">
-                New Password
+                {{ t('settings.new_password') }}
             </label>
 
             <input
@@ -111,7 +109,7 @@
             >
 
             <label for="confirm-new-password" class="form-label">
-                Confirm New Password
+                {{ t('settings.confirm_new_password') }}
             </label>
 
             <input
@@ -125,9 +123,9 @@
             >
 
             <div class="settings-actions">
-                <button class="btn btn-primary" type="submit">
+                <button class="btn btn-primary-teal" type="submit">
                     <i class="bi bi-key"></i>
-                    Update Password
+                    {{ t('settings.update_password') }}
                 </button>
             </div>
         </form>
@@ -140,21 +138,21 @@
                 <i class="bi bi-palette"></i>
             </span>
             <div>
-                <h2>Appearance Settings</h2>
-                <p>Pilih tema tampilan yang nyaman digunakan pada perangkat ini.</p>
+                <h2>{{ t('settings.appearance_title') }}</h2>
+                <p>{{ t('settings.appearance_desc') }}</p>
             </div>
         </div>
 
         <div class="appearance-options theme-switcher"
              role="group"
-             aria-label="Choose appearance theme">
+             aria-label="{{ t('settings.appearance_title') }}">
 
             <button
                 type="button"
                 data-theme-value="light"
                 class="theme-option">
                 <i class="bi bi-sun"></i>
-                <span>Light Mode</span>
+                <span>{{ t('settings.light_mode') }}</span>
             </button>
 
             <button
@@ -162,14 +160,60 @@
                 data-theme-value="dark"
                 class="theme-option">
                 <i class="bi bi-moon-stars"></i>
-                <span>Dark Mode</span>
+                <span>{{ t('settings.dark_mode') }}</span>
             </button>
 
         </div>
 
         <p class="settings-help appearance-help">
-            Pilihan tema tersimpan pada browser/perangkat ini dan akan
-            digunakan kembali saat KiosStok dibuka.
+            {{ t('settings.appearance_help') }}
+        </p>
+    </section>
+
+    <!-- LANGUAGE SETTINGS -->
+    <section class="content-card settings-card" id="language">
+        <div class="settings-card-heading">
+            <span class="settings-icon">
+                <i class="bi bi-translate"></i>
+            </span>
+            <div>
+                <h2>{{ t('settings.language_title') }}</h2>
+                <p>{{ t('settings.language_desc') }}</p>
+            </div>
+        </div>
+
+        <form method="post"
+              action="{{ url_for('set_language') }}"
+              class="appearance-options theme-switcher"
+              role="group"
+              aria-label="{{ t('settings.language_title') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="notify" value="1">
+            <input type="hidden" name="next" value="{{ url_for('settings.index', _anchor='language') }}">
+
+            <button
+                type="submit"
+                name="lang"
+                value="en"
+                class="theme-option {% if current_lang == 'en' %}active{% endif %}"
+                aria-pressed="{{ 'true' if current_lang == 'en' else 'false' }}">
+                <span class="lang-pill-code">EN</span>
+                <span>{{ t('settings.lang_en') }}</span>
+            </button>
+
+            <button
+                type="submit"
+                name="lang"
+                value="id"
+                class="theme-option {% if current_lang == 'id' %}active{% endif %}"
+                aria-pressed="{{ 'true' if current_lang == 'id' else 'false' }}">
+                <span class="lang-pill-code">ID</span>
+                <span>{{ t('settings.lang_id') }}</span>
+            </button>
+        </form>
+
+        <p class="settings-help appearance-help">
+            {{ t('settings.language_help') }}
         </p>
     </section>
 

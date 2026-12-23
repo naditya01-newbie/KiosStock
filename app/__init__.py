@@ -1,24 +1,34 @@
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
+from urllib.parse import urlsplit
+
 import click
-from flask import Flask, redirect, url_for
+from flask import Flask, flash, make_response, redirect, render_template, request, session, url_for
+from flask_wtf.csrf import CSRFError
 from sqlalchemy import func, text
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from config import Config
 from .extensions import db, login_manager, csrf
+from .i18n import DEFAULT_LANG, SUPPORTED_LANGS, get_js_translations, get_locale, t
 
 
 def create_app(config_class=Config):
     app = Flask(__name__)
     app.config.from_object(config_class)
 
+    # Behind a reverse proxy (e.g. Abasthan) so Flask recognises https and the real host.
+    if app.config.get("TRUST_PROXY", True):
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
+
     db.init_app(app)
     login_manager.init_app(app)
     csrf.init_app(app)
     login_manager.login_view = "auth.sign_in"
-    login_manager.login_message = "Please sign in to access that page."
+    login_manager.login_message = "flash.login_required"
     login_manager.login_message_category = "warning"
+    login_manager.localize_callback = t
 
     from .models import User, Product, ProductVariant, StockUpdate
 
@@ -52,7 +62,43 @@ def create_app(config_class=Config):
 
     @app.context_processor
     def inject_globals():
-        return {"app_name": "KiosStok"}
+        return {
+            "app_name": "KiosStok",
+            "t": t,
+            "current_lang": get_locale(),
+            "js_i18n": get_js_translations(),
+        }
+
+    @app.post("/language")
+    def set_language():
+        lang = (request.form.get("lang") or "").strip().lower()
+        if lang not in SUPPORTED_LANGS:
+            lang = DEFAULT_LANG
+        session["lang"] = lang
+
+        if request.form.get("notify") == "1":
+            flash(t("flash.language_updated"), "success")
+
+        next_target = (request.form.get("next") or "").strip()
+        if next_target and next_target.startswith("/") and not next_target.startswith("//"):
+            destination = next_target
+        else:
+            ref = request.referrer or ""
+            parsed = urlsplit(ref)
+            if ref and (not parsed.netloc or parsed.netloc == request.host):
+                destination = parsed.path + (f"?{parsed.query}" if parsed.query else "")
+            else:
+                destination = url_for("dashboard.index")
+
+        response = make_response(redirect(destination))
+        response.set_cookie(
+            "kiosstok_lang",
+            lang,
+            max_age=60 * 60 * 24 * 365,
+            samesite="Lax",
+            secure=bool(app.config.get("SESSION_COOKIE_SECURE", False)),
+        )
+        return response
 
     @app.get("/health")
     def health():
@@ -133,13 +179,43 @@ def create_app(config_class=Config):
             click.echo(f"Could not insert sample data: {exc}", err=True)
             raise click.Abort()
 
+    @app.errorhandler(CSRFError)
+    def csrf_error(_error):
+        # Expired/missing form token: show a friendly message and return to a safe local page.
+        flash(t("flash.csrf_expired"), "warning")
+        ref = request.referrer or ""
+        parsed = urlsplit(ref)
+        if request.method == "POST" and ref and parsed.netloc == request.host and parsed.path != request.path:
+            destination = parsed.path + (f"?{parsed.query}" if parsed.query else "")
+            return redirect(destination)
+        if request.method == "POST" and ref and parsed.netloc == request.host:
+            # Same page (e.g. sign-in form): reload it to get a fresh token.
+            return redirect(parsed.path + (f"?{parsed.query}" if parsed.query else ""))
+        return redirect(url_for("auth.sign_in"))
+
     @app.errorhandler(404)
     def not_found(_error):
-        return "<h1>404 — Page not found</h1><p><a href='/dashboard/'>Back to KiosStok</a></p>", 404
+        return (
+            render_template(
+                "errors/error.html",
+                error_code=404,
+                error_title=t("error.404_title"),
+                error_description=t("error.404_desc"),
+            ),
+            404,
+        )
 
     @app.errorhandler(500)
     def server_error(_error):
         db.session.rollback()
-        return "<h1>500 — Something went wrong</h1><p>Please check the terminal for the error details.</p>", 500
+        return (
+            render_template(
+                "errors/error.html",
+                error_code=500,
+                error_title=t("error.500_title"),
+                error_description=t("error.500_desc"),
+            ),
+            500,
+        )
 
     return app

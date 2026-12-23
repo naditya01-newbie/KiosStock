@@ -3,6 +3,7 @@ from flask_login import current_user, login_user, logout_user
 from sqlalchemy import func
 
 from ..extensions import db
+from ..i18n import t
 from ..models import User
 
 
@@ -21,7 +22,7 @@ def sign_in():
 
         user = User.query.filter(func.lower(User.username) == username).first()
         if user is None or not user.is_active or not user.check_password(password):
-            flash("The username or password is incorrect.", "danger")
+            flash(t("flash.invalid_credentials"), "danger")
             return render_template("auth/sign_in.html"), 401
 
         login_user(user, remember=remember)
@@ -29,7 +30,7 @@ def sign_in():
         # Only allow local relative destinations to prevent open redirects.
         if next_url and next_url.startswith("/") and not next_url.startswith("//"):
             return redirect(next_url)
-        flash(f"Welcome back, {user.username}.", "success")
+        flash(t("flash.welcome_back", username=user.username), "success")
         return redirect(url_for("dashboard.index"))
 
     return render_template("auth/sign_in.html")
@@ -47,17 +48,17 @@ def sign_up():
 
         errors = []
         if not username:
-            errors.append("Username is required.")
+            errors.append(t("flash.username_required"))
         elif len(username) < 3 or len(username) > 50:
-            errors.append("Username must contain 3–50 characters.")
+            errors.append(t("flash.username_length"))
         elif not username.isascii() or not all(char.isalnum() or char in "._-" for char in username):
-            errors.append("Username may contain lowercase letters, numbers, dots, underscores, and hyphens only.")
+            errors.append(t("flash.username_chars"))
         if len(password) < 8:
-            errors.append("Password must contain at least 8 characters.")
+            errors.append(t("flash.password_min"))
         if password != confirm_password:
-            errors.append("Password and Confirm Password do not match.")
+            errors.append(t("flash.password_mismatch"))
         if User.query.filter(func.lower(User.username) == username).first():
-            errors.append("That username is already taken.")
+            errors.append(t("flash.username_taken"))
 
         if errors:
             for error in errors:
@@ -71,10 +72,10 @@ def sign_up():
             db.session.commit()
         except Exception:
             db.session.rollback()
-            flash("The account could not be created. Please try again.", "danger")
+            flash(t("flash.account_create_failed"), "danger")
             return render_template("auth/sign_up.html"), 500
 
-        flash("Account created successfully. Sign in to continue.", "success")
+        flash(t("flash.account_created"), "success")
         return redirect(url_for("auth.sign_in"))
 
     return render_template("auth/sign_up.html")
@@ -83,5 +84,5 @@ def sign_up():
 @auth_bp.post("/sign-out")
 def sign_out():
     logout_user()
-    flash("You have been signed out.", "info")
+    flash(t("flash.signed_out"), "info")
     return redirect(url_for("auth.sign_in"))

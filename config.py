@@ -77,6 +77,9 @@ class Config:
     REMEMBER_COOKIE_HTTPONLY = True
     REMEMBER_COOKIE_SAMESITE = "Lax"
 
+    # Trust X-Forwarded-* headers from one reverse proxy (set TRUST_PROXY=false for direct access)
+    TRUST_PROXY = os.getenv("TRUST_PROXY", "true").lower() == "true"
+
     # CSRF protection
     WTF_CSRF_TIME_LIMIT = 3600
 

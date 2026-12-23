@@ -3,6 +3,7 @@ from decimal import Decimal, InvalidOperation
 from sqlalchemy import select, func
 
 from ..extensions import db
+from ..i18n import t
 from ..models import ProductVariant, StockUpdate
 
 
@@ -11,12 +12,13 @@ class StockValidationError(ValueError):
 
 
 def _decimal_value(value, field_name="quantity"):
+    label = t("record.quantity_label") if field_name == "quantity" else field_name.replace("_", " ").capitalize()
     try:
         result = Decimal(str(value))
     except (InvalidOperation, TypeError, ValueError):
-        raise StockValidationError(f"{field_name.replace('_', ' ').capitalize()} must be a valid number.")
+        raise StockValidationError(t("stock.invalid_number", field=label))
     if not result.is_finite():
-        raise StockValidationError(f"{field_name.replace('_', ' ').capitalize()} must be a valid number.")
+        raise StockValidationError(t("stock.invalid_number", field=label))
     return result
 
 
@@ -25,33 +27,33 @@ def apply_stock_change(*, variant_id, user_id, update_type, quantity, notes=None
     update_type = (update_type or "").strip().upper()
     allowed = {"INITIAL", "STOCK_IN", "SOLD", "ADJUSTMENT"}
     if update_type not in allowed:
-        raise StockValidationError("Choose a valid stock change type.")
+        raise StockValidationError(t("stock.invalid_type"))
 
     amount = _decimal_value(quantity)
     if amount <= 0:
-        raise StockValidationError("Quantity must be greater than zero.")
+        raise StockValidationError(t("stock.qty_positive"))
     if amount != amount.quantize(Decimal("0.01")):
-        raise StockValidationError("Quantity can have no more than 2 decimal places.")
+        raise StockValidationError(t("stock.qty_decimals"))
     if amount > Decimal("9999999999.99"):
-        raise StockValidationError("Quantity is larger than the supported stock range.")
+        raise StockValidationError(t("stock.qty_too_large"))
 
     note_text = (notes or "").strip() or None
     if note_text and len(note_text) > 255:
-        raise StockValidationError("Notes cannot exceed 255 characters.")
+        raise StockValidationError(t("stock.notes_too_long"))
     if update_type == "ADJUSTMENT" and not note_text:
-        raise StockValidationError("Please provide a note explaining the stock adjustment.")
+        raise StockValidationError(t("stock.adjustment_note_required"))
 
     try:
         try:
             variant_id = int(variant_id)
             user_id = int(user_id)
         except (TypeError, ValueError):
-            raise StockValidationError("Select a valid product variant before saving.")
+            raise StockValidationError(t("stock.invalid_variant"))
         # FOR UPDATE prevents two simultaneous updates from reading the same old balance.
         statement = select(ProductVariant).where(ProductVariant.variant_id == variant_id).with_for_update()
         variant = db.session.execute(statement).scalar_one_or_none()
         if variant is None:
-            raise StockValidationError("The selected product variant could not be found.")
+            raise StockValidationError(t("stock.variant_not_found"))
 
         before = Decimal(variant.current_stock or 0)
         if update_type == "INITIAL":
@@ -59,7 +61,7 @@ def apply_stock_change(*, variant_id, user_id, update_type, quantity, notes=None
                 variant_id=variant.variant_id
             ).scalar()
             if before != 0 or history_count:
-                raise StockValidationError("Initial stock can only be recorded once, before other stock changes.")
+                raise StockValidationError(t("stock.initial_once"))
             change = amount
         elif update_type == "STOCK_IN":
             change = amount
@@ -67,16 +69,16 @@ def apply_stock_change(*, variant_id, user_id, update_type, quantity, notes=None
             change = -amount
         else:
             if adjustment_direction not in {"increase", "decrease"}:
-                raise StockValidationError("Choose whether the adjustment increases or decreases stock.")
+                raise StockValidationError(t("stock.invalid_direction"))
             change = amount if adjustment_direction == "increase" else -amount
 
         after = before + change
         if after < 0:
             raise StockValidationError(
-                f"Insufficient stock. Available: {before.normalize()} {variant.unit}."
+                t("stock.insufficient", available=before.normalize(), unit=variant.unit)
             )
         if after > Decimal("9999999999.99"):
-            raise StockValidationError("The resulting stock exceeds the supported stock range.")
+            raise StockValidationError(t("stock.overflow"))
 
         variant.current_stock = after
         update = StockUpdate(

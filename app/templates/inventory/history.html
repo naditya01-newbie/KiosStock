@@ -1,25 +1,24 @@
 {% extends 'base.html' %}
-{% block title %}Stock History{% endblock %}
-{% block breadcrumb %}Stock History{% endblock %}
+{% block title %}{{ t('history.title') }}{% endblock %}
 {% block content %}
 <div class="page-heading-row">
-  <div><span class="eyebrow">INVENTORY AUDIT TRAIL</span><h1>Stock History</h1><p class="page-subtitle">Review every recorded change to kiosk inventory.</p></div>
-  <a href="{{ url_for('inventory.record') }}" class="btn btn-primary-teal"><i class="bi bi-plus-lg"></i> Record change</a>
+  <div><span class="eyebrow">{{ t('history.eyebrow') }}</span><h1>{{ t('history.title') }}</h1><p class="page-subtitle">{{ t('history.subtitle') }}</p></div>
+  <a href="{{ url_for('inventory.record') }}" class="btn btn-primary-teal"><i class="bi bi-plus-lg"></i> {{ t('history.record_btn') }}</a>
 </div>
 <form class="history-filter-card" method="get" action="{{ url_for('inventory.history') }}">
-  <div class="search-field history-search"><i class="bi bi-search"></i><input type="search" name="search" value="{{ search }}" placeholder="Search product, variant, or manager..."></div>
-  <select class="form-select" name="type" aria-label="Filter change type"><option value="">All changes</option>{% for value, label in [('INITIAL','Initial'),('STOCK_IN','Stock in'),('SOLD','Sold'),('ADJUSTMENT','Adjustment')] %}<option value="{{ value }}" {% if selected_type == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
-  <input class="form-control date-filter" type="date" name="date_from" value="{{ date_from }}" aria-label="Date from">
-  <input class="form-control date-filter" type="date" name="date_to" value="{{ date_to }}" aria-label="Date to">
-  <select class="form-select manager-filter" name="user_id" aria-label="Filter manager"><option value="">All managers</option>{% for user in users %}<option value="{{ user.user_id }}" {% if selected_user_id == user.user_id %}selected{% endif %}>{{ user.username }}</option>{% endfor %}</select>
-  <button type="submit" class="btn btn-filter">Filter</button>
-  {% if search or selected_type or selected_user_id or date_from or date_to %}<a href="{{ url_for('inventory.history') }}" class="clear-filter">Clear</a>{% endif %}
+  <div class="search-field history-search"><i class="bi bi-search"></i><input type="search" name="search" value="{{ search }}" placeholder="{{ t('history.search_placeholder') }}"></div>
+  <select class="form-select" name="type" aria-label="{{ t('history.all_changes') }}"><option value="">{{ t('history.all_changes') }}</option>{% for value in ['INITIAL','STOCK_IN','SOLD','ADJUSTMENT'] %}<option value="{{ value }}" {% if selected_type == value %}selected{% endif %}>{{ t('update_type.' ~ value) }}</option>{% endfor %}</select>
+  <input class="form-control date-filter" type="date" name="date_from" value="{{ date_from }}" aria-label="{{ t('history.col_date') }}">
+  <input class="form-control date-filter" type="date" name="date_to" value="{{ date_to }}" aria-label="{{ t('history.col_date') }}">
+  <select class="form-select manager-filter" name="user_id" aria-label="{{ t('history.all_managers') }}"><option value="">{{ t('history.all_managers') }}</option>{% for user in users %}<option value="{{ user.user_id }}" {% if selected_user_id == user.user_id %}selected{% endif %}>{{ user.username }}</option>{% endfor %}</select>
+  <button type="submit" class="btn btn-filter">{{ t('products.filter_btn') }}</button>
+  {% if search or selected_type or selected_user_id or date_from or date_to %}<a href="{{ url_for('inventory.history') }}" class="clear-filter">{{ t('products.clear_btn') }}</a>{% endif %}
 </form>
 <section class="content-card table-card history-table-card">
-  <div class="table-card-heading"><div><h2>Stock change history</h2><p>Showing up to 250 most recent records.</p></div><span class="table-count"><i class="bi bi-clock-history"></i> {{ updates|length }} record(s)</span></div>
+  <div class="table-card-heading"><div><h2>{{ t('history.table_title') }}</h2><p>{{ t('history.table_desc') }}</p></div><span class="table-count"><i class="bi bi-clock-history"></i> {{ t('history.record_count', count=updates|length) }}</span></div>
   {% if updates %}
   <div class="table-responsive"><table class="table inventory-table history-table align-middle">
-    <thead><tr><th>Date</th><th>Product / Variant</th><th>Type</th><th>Change</th><th>Before</th><th>After</th><th>Recorded by</th><th>Notes</th></tr></thead>
+    <thead><tr><th>{{ t('history.col_date') }}</th><th>{{ t('history.col_product_variant') }}</th><th>{{ t('history.col_type') }}</th><th>{{ t('history.col_change') }}</th><th>{{ t('history.col_before') }}</th><th>{{ t('history.col_after') }}</th><th>{{ t('history.col_recorded_by') }}</th><th>{{ t('history.col_notes') }}</th></tr></thead>
     <tbody>{% for item in updates %}
       <tr>
         <td>
@@ -29,7 +28,7 @@
           </div>
         </td>
         <td><div class="history-product"><strong>{{ item.variant.product.product_name }}</strong><small>{{ item.variant.variant_name }}</small></div></td>
-        <td><span class="change-type-badge badge-{{ item.update_type|lower }}">{{ item.update_type.replace('_', ' ')|title }}</span></td>
+        <td><span class="change-type-badge badge-{{ item.update_type|lower }}">{{ t('update_type.' ~ item.update_type) }}</span></td>
         <td><strong class="{{ 'amount-positive' if item.quantity_change > 0 else 'amount-negative' if item.quantity_change < 0 else '' }}">{{ '+' if item.quantity_change > 0 else '' }}{{ item.quantity_change|int if item.quantity_change == item.quantity_change|int else item.quantity_change }} {{ item.variant.unit }}</strong></td>
         <td>{{ item.stock_before|int if item.stock_before == item.stock_before|int else item.stock_before }} {{ item.variant.unit }}</td>
         <td><strong>{{ item.stock_after|int if item.stock_after == item.stock_after|int else item.stock_after }} {{ item.variant.unit }}</strong></td>
@@ -39,7 +38,7 @@
     {% endfor %}</tbody>
   </table></div>
   {% else %}
-  <div class="empty-state"><span class="empty-state-icon"><i class="bi bi-clock-history"></i></span><strong>No stock history found</strong><span>Stock changes will appear here after they are recorded.</span><a href="{{ url_for('inventory.record') }}" class="btn btn-primary-teal">Record stock change</a></div>
+  <div class="empty-state"><span class="empty-state-icon"><i class="bi bi-clock-history"></i></span><strong>{{ t('history.empty_title') }}</strong><span>{{ t('history.empty_desc') }}</span><a href="{{ url_for('inventory.record') }}" class="btn btn-primary-teal">{{ t('dashboard.record_cta') }}</a></div>
   {% endif %}
 </section>
 {% endblock %}

@@ -3,6 +3,7 @@ from flask_login import current_user, login_required
 from sqlalchemy import func
 
 from ..extensions import db
+from ..i18n import t
 from ..models import User
 
 settings_bp = Blueprint("settings", __name__, url_prefix="/settings")
@@ -20,15 +21,15 @@ def update_profile():
     username = (request.form.get("username") or "").strip().lower()
 
     if not username:
-        flash("Username wajib diisi.", "danger")
+        flash(t("flash.settings_username_required"), "danger")
         return redirect(url_for("settings.index", _anchor="profile"))
 
     if len(username) < 3 or len(username) > 50:
-        flash("Username harus terdiri dari 3–50 karakter.", "danger")
+        flash(t("flash.settings_username_length"), "danger")
         return redirect(url_for("settings.index", _anchor="profile"))
 
     if not username.isascii() or not all(char.isalnum() or char in "._-" for char in username):
-        flash("Username hanya boleh berisi huruf, angka, titik, garis bawah, dan tanda hubung.", "danger")
+        flash(t("flash.settings_username_chars"), "danger")
         return redirect(url_for("settings.index", _anchor="profile"))
 
     existing = User.query.filter(
@@ -37,20 +38,20 @@ def update_profile():
     ).first()
 
     if existing:
-        flash("Username tersebut sudah digunakan akun lain.", "danger")
+        flash(t("flash.settings_username_taken"), "danger")
         return redirect(url_for("settings.index", _anchor="profile"))
 
     if username == current_user.username:
-        flash("Username tidak berubah.", "info")
+        flash(t("flash.settings_username_unchanged"), "info")
         return redirect(url_for("settings.index", _anchor="profile"))
 
     current_user.username = username
     try:
         db.session.commit()
-        flash("Username berhasil diperbarui.", "success")
+        flash(t("flash.settings_username_updated"), "success")
     except Exception:
         db.session.rollback()
-        flash("Username gagal diperbarui. Silakan coba lagi.", "danger")
+        flash(t("flash.settings_username_failed"), "danger")
 
     return redirect(url_for("settings.index", _anchor="profile"))
 
@@ -63,27 +64,27 @@ def update_password():
     confirm_password = request.form.get("confirm_password") or ""
 
     if not current_user.check_password(current_password):
-        flash("Password saat ini tidak sesuai.", "danger")
+        flash(t("flash.settings_current_password_wrong"), "danger")
         return redirect(url_for("settings.index", _anchor="security"))
 
     if len(new_password) < 8:
-        flash("Password baru minimal 8 karakter.", "danger")
+        flash(t("flash.settings_new_password_min"), "danger")
         return redirect(url_for("settings.index", _anchor="security"))
 
     if new_password != confirm_password:
-        flash("Konfirmasi password baru tidak cocok.", "danger")
+        flash(t("flash.settings_password_mismatch"), "danger")
         return redirect(url_for("settings.index", _anchor="security"))
 
     if current_user.check_password(new_password):
-        flash("Password baru harus berbeda dari password saat ini.", "warning")
+        flash(t("flash.settings_password_same"), "warning")
         return redirect(url_for("settings.index", _anchor="security"))
 
     current_user.set_password(new_password)
     try:
         db.session.commit()
-        flash("Password berhasil diperbarui.", "success")
+        flash(t("flash.settings_password_updated"), "success")
     except Exception:
         db.session.rollback()
-        flash("Password gagal diperbarui. Silakan coba lagi.", "danger")
+        flash(t("flash.settings_password_failed"), "danger")
 
     return redirect(url_for("settings.index", _anchor="security"))

@@ -1,66 +1,222 @@
 {% extends 'base.html' %}
-{% block title %}Dashboard{% endblock %}
-{% block breadcrumb %}Dashboard{% endblock %}
+{% block title %}{{ t('dashboard.title') }}{% endblock %}
 {% block content %}
 <div class="page-heading-row dashboard-heading">
-  <div><span class="eyebrow">KIOSK INVENTORY OVERVIEW</span><h1>Dashboard</h1><p class="page-subtitle">Here’s an overview of your kiosk inventory.</p></div>
-  <a href="{{ url_for('inventory.record') }}" class="btn btn-primary-teal"><i class="bi bi-plus-lg"></i> Record stock change</a>
+  <div><span class="eyebrow">{{ t('dashboard.eyebrow') }}</span><h1>{{ t('dashboard.title') }}</h1><p class="page-subtitle">{{ t('dashboard.subtitle') }}</p></div>
+  <a href="{{ url_for('inventory.record') }}" class="btn btn-primary-teal"><i class="bi bi-plus-lg"></i> {{ t('dashboard.record_cta') }}</a>
 </div>
 
 <div class="summary-grid">
   <article class="summary-card">
-    <div class="summary-card-top"><span class="summary-icon icon-blue"><i class="bi bi-box-seam"></i></span><span class="summary-label">Total products</span></div>
-    <div class="summary-value">{{ total_products }}</div><div class="summary-foot">Products in your kiosk</div>
+    <div class="summary-card-top"><span class="summary-icon icon-blue"><i class="bi bi-box-seam"></i></span><span class="summary-label">{{ t('dashboard.total_products') }}</span></div>
+    <div class="summary-value">{{ total_products }}</div><div class="summary-foot">{{ t('dashboard.total_products_foot') }}</div>
   </article>
   <article class="summary-card">
-    <div class="summary-card-top"><span class="summary-icon icon-teal"><i class="bi bi-grid-3x3-gap"></i></span><span class="summary-label">Total variants</span></div>
-    <div class="summary-value">{{ total_variants }}</div><div class="summary-foot">Tracked product variants</div>
+    <div class="summary-card-top"><span class="summary-icon icon-teal"><i class="bi bi-grid-3x3-gap"></i></span><span class="summary-label">{{ t('dashboard.total_variants') }}</span></div>
+    <div class="summary-value">{{ total_variants }}</div><div class="summary-foot">{{ t('dashboard.total_variants_foot') }}</div>
   </article>
   <article class="summary-card">
-    <div class="summary-card-top"><span class="summary-icon icon-amber"><i class="bi bi-exclamation-triangle"></i></span><span class="summary-label">Low stock</span></div>
-    <div class="summary-value">{{ low_stock_count }}</div><div class="summary-foot">At or below minimum stock</div>
+    <div class="summary-card-top"><span class="summary-icon icon-amber"><i class="bi bi-exclamation-triangle"></i></span><span class="summary-label">{{ t('dashboard.low_stock') }}</span></div>
+    <div class="summary-value">{{ low_stock_count }}</div>
+    <div class="summary-foot">
+      {% if out_of_stock_count > 0 %}
+        {{ t('dashboard.low_stock_with_out', out=out_of_stock_count, low=(low_stock_count - out_of_stock_count)) }}
+      {% else %}
+        {{ t('dashboard.low_stock_foot') }}
+      {% endif %}
+    </div>
   </article>
   <article class="summary-card">
-    <div class="summary-card-top"><span class="summary-icon icon-purple"><i class="bi bi-arrow-left-right"></i></span><span class="summary-label">Changes today</span></div>
-    <div class="summary-value">{{ changes_today }}</div><div class="summary-foot">Recorded stock changes today</div>
+    <div class="summary-card-top"><span class="summary-icon icon-purple"><i class="bi bi-arrow-left-right"></i></span><span class="summary-label">{{ t('dashboard.changes_today') }}</span></div>
+    <div class="summary-value">{{ changes_today }}</div><div class="summary-foot">{{ t('dashboard.changes_today_foot') }}</div>
   </article>
 </div>
 
+<section class="content-card chart-card">
+  <div class="card-heading chart-card-heading">
+    <div>
+      <h2>{{ t('dashboard.chart_title') }}</h2>
+      <p>{{ t('dashboard.chart_desc') }}</p>
+    </div>
+    <div class="chart-summary-pills">
+      <span class="chart-pill chart-pill-in"><span class="chart-dot dot-in"></span>{{ t('dashboard.chart_in') }}: <strong>+{{ total_in_7d|int if total_in_7d == total_in_7d|int else total_in_7d }}</strong></span>
+      <span class="chart-pill chart-pill-out"><span class="chart-dot dot-out"></span>{{ t('dashboard.chart_out') }}: <strong>−{{ total_out_7d|int if total_out_7d == total_out_7d|int else total_out_7d }}</strong></span>
+    </div>
+  </div>
+  {% if chart_data.hasData %}
+    <div class="chart-canvas-wrap">
+      <canvas id="stockMovementChart" aria-label="{{ t('dashboard.chart_title') }}"></canvas>
+    </div>
+  {% else %}
+    <div class="empty-state compact-empty">
+      <span class="empty-state-icon"><i class="bi bi-bar-chart"></i></span>
+      <strong>{{ t('dashboard.chart_empty_title') }}</strong>
+      <span>{{ t('dashboard.chart_empty_desc') }}</span>
+    </div>
+  {% endif %}
+</section>
+
 <div class="dashboard-content-grid">
   <section class="content-card stock-review-card">
-    <div class="card-heading"><div><h2>Stock items to review</h2><p>Variants that have reached the minimum stock level.</p></div><a class="text-link" href="{{ url_for('products.index', status='low') }}">View all <i class="bi bi-arrow-right"></i></a></div>
+    <div class="card-heading"><div><h2>{{ t('dashboard.review_title') }}</h2><p>{{ t('dashboard.review_desc') }}</p></div><a class="text-link" href="{{ url_for('products.index', status='attention') }}">{{ t('dashboard.view_all') }} <i class="bi bi-arrow-right"></i></a></div>
     {% if stock_to_review %}
       <div class="review-list">
         {% for variant in stock_to_review %}
           <div class="review-row">
             <span class="product-dot dot-{{ loop.index0 % 5 }}"><i class="bi bi-box"></i></span>
             <div class="review-product"><strong>{{ variant.product.product_name }}</strong><small>{{ variant.variant_name }} · {{ variant.unit }}</small></div>
-            <div class="review-stock"><strong>{{ variant.current_stock|int if variant.current_stock == variant.current_stock|int else variant.current_stock }} {{ variant.unit }}</strong><small>Min. {{ variant.min_stock|int if variant.min_stock == variant.min_stock|int else variant.min_stock }}</small></div>
-            <span class="status-pill status-low">Low stock</span>
+            <div class="review-stock"><strong>{{ variant.current_stock|int if variant.current_stock == variant.current_stock|int else variant.current_stock }} {{ variant.unit }}</strong><small>{{ t('dashboard.min_abbr') }} {{ variant.min_stock|int if variant.min_stock == variant.min_stock|int else variant.min_stock }}</small></div>
+            {% if variant.is_out_of_stock %}
+              <span class="status-pill status-out">{{ t('products.status_out') }}</span>
+            {% else %}
+              <span class="status-pill status-low">{{ t('products.status_low') }}</span>
+            {% endif %}
           </div>
         {% endfor %}
       </div>
     {% else %}
-      <div class="empty-state compact-empty"><span class="empty-state-icon"><i class="bi bi-check2-circle"></i></span><strong>All stock levels look good</strong><span>No variants are currently at or below their minimum.</span></div>
+      <div class="empty-state compact-empty"><span class="empty-state-icon"><i class="bi bi-check2-circle"></i></span><strong>{{ t('dashboard.review_empty_title') }}</strong><span>{{ t('dashboard.review_empty_desc') }}</span></div>
     {% endif %}
   </section>
 
   <section class="content-card recent-activity-card">
-    <div class="card-heading"><div><h2>Recent activity</h2><p>Latest inventory updates.</p></div><a class="text-link" href="{{ url_for('inventory.history') }}">View all <i class="bi bi-arrow-right"></i></a></div>
+    <div class="card-heading"><div><h2>{{ t('dashboard.activity_title') }}</h2><p>{{ t('dashboard.activity_desc') }}</p></div><a class="text-link" href="{{ url_for('inventory.history') }}">{{ t('dashboard.view_all') }} <i class="bi bi-arrow-right"></i></a></div>
     {% if recent_activity %}
       <div class="activity-list">
         {% for item in recent_activity %}
           <div class="activity-row">
             <span class="activity-icon activity-{{ item.update_type|lower }}"><i class="bi {% if item.update_type == 'STOCK_IN' or item.update_type == 'INITIAL' %}bi-arrow-down-left{% elif item.update_type == 'SOLD' %}bi-arrow-up-right{% else %}bi-sliders{% endif %}"></i></span>
-            <div class="activity-copy"><strong>{{ item.variant.product.product_name }} · {{ item.variant.variant_name }}</strong><small>{{ item.update_type.replace('_', ' ')|title }} by {{ item.user.username }}</small></div>
+            <div class="activity-copy"><strong>{{ item.variant.product.product_name }} · {{ item.variant.variant_name }}</strong><small>{{ t('dashboard.by_user', type=t('update_type.' ~ item.update_type), username=item.user.username) }}</small></div>
             <div class="activity-amount {{ 'amount-positive' if item.quantity_change > 0 else 'amount-negative' if item.quantity_change < 0 else '' }}">{{ '+' if item.quantity_change > 0 else '' }}{{ item.quantity_change|int if item.quantity_change == item.quantity_change|int else item.quantity_change }} {{ item.variant.unit }}<small>{{ item.update_date|localtime('%d %b, %H:%M') }}</small></div>
           </div>
         {% endfor %}
       </div>
     {% else %}
-      <div class="empty-state compact-empty"><span class="empty-state-icon"><i class="bi bi-clock-history"></i></span><strong>No activity yet</strong><span>Stock changes will appear here after they are recorded.</span></div>
+      <div class="empty-state compact-empty"><span class="empty-state-icon"><i class="bi bi-clock-history"></i></span><strong>{{ t('dashboard.activity_empty_title') }}</strong><span>{{ t('dashboard.activity_empty_desc') }}</span></div>
     {% endif %}
   </section>
 </div>
-<div class="inventory-tip-banner"><span class="tip-icon"><i class="bi bi-info-circle"></i></span><div><strong>Inventory management tip</strong><p>Keep your stock records up to date whenever items arrive, are sold, or need an adjustment.</p></div><a href="{{ url_for('inventory.record') }}" class="btn btn-outline-teal">Record stock change</a></div>
+<div class="inventory-tip-banner"><span class="tip-icon"><i class="bi bi-info-circle"></i></span><div><strong>{{ t('dashboard.tip_title') }}</strong><p>{{ t('dashboard.tip_desc') }}</p></div><a href="{{ url_for('inventory.record') }}" class="btn btn-outline-teal">{{ t('dashboard.record_cta') }}</a></div>
+{% endblock %}
+
+{% block scripts %}
+{% if chart_data.hasData %}
+<script id="dashboard-chart-data" type="application/json">{{ chart_data|tojson }}</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+  (() => {
+    const canvas = document.getElementById('stockMovementChart');
+    const raw = document.getElementById('dashboard-chart-data')?.textContent;
+    if (!canvas || !raw || typeof Chart === 'undefined') return;
+    const data = JSON.parse(raw);
+
+    let chartInstance = null;
+    function getThemeColors() {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      return {
+        text: isDark ? '#a8b6c9' : '#64748b',
+        grid: isDark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(15, 23, 42, 0.07)',
+        inTop: isDark ? 'rgba(45, 212, 191, 0.82)' : 'rgba(13, 148, 136, 0.90)',
+        inMid: isDark ? 'rgba(45, 212, 191, 0.34)' : 'rgba(13, 148, 136, 0.45)',
+        inBottom: isDark ? 'rgba(45, 212, 191, 0.06)' : 'rgba(13, 148, 136, 0.14)',
+        inBorder: isDark ? '#5eead4' : '#0f766e',
+        inHover: isDark ? 'rgba(94, 234, 212, 0.92)' : '#0f766e',
+        outTop: isDark ? 'rgba(251, 191, 36, 0.82)' : 'rgba(245, 158, 11, 0.90)',
+        outMid: isDark ? 'rgba(251, 191, 36, 0.32)' : 'rgba(245, 158, 11, 0.44)',
+        outBottom: isDark ? 'rgba(251, 191, 36, 0.06)' : 'rgba(245, 158, 11, 0.14)',
+        outBorder: isDark ? '#fde68a' : '#d97706',
+        outHover: isDark ? 'rgba(252, 211, 77, 0.92)' : '#d97706',
+        tooltipBg: isDark ? '#0b1322' : '#17243b',
+        tooltipBorder: isDark ? 'rgba(94, 234, 212, 0.25)' : 'rgba(255, 255, 255, 0.1)',
+        tooltipText: '#f8fafc',
+      };
+    }
+
+    function makeBarGradient(ctx, topColor, midColor, bottomColor) {
+      const gradient = ctx.createLinearGradient(0, 0, 0, 220);
+      gradient.addColorStop(0, topColor);
+      gradient.addColorStop(0.6, midColor);
+      gradient.addColorStop(1, bottomColor);
+      return gradient;
+    }
+
+    function renderChart() {
+      const colors = getThemeColors();
+      const ctx = canvas.getContext('2d');
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(canvas, {
+        type: 'bar',
+        data: {
+          labels: data.labels,
+          datasets: [
+            {
+              label: data.inLabel,
+              data: data.inSeries,
+              backgroundColor: makeBarGradient(ctx, colors.inTop, colors.inMid, colors.inBottom),
+              hoverBackgroundColor: colors.inHover,
+              borderColor: colors.inBorder,
+              borderWidth: { top: 2, right: 0, bottom: 0, left: 0 },
+              borderRadius: { topLeft: 8, topRight: 8, bottomLeft: 2, bottomRight: 2 },
+              borderSkipped: false,
+              barPercentage: 0.72,
+              categoryPercentage: 0.62,
+              maxBarThickness: 30,
+            },
+            {
+              label: data.outLabel,
+              data: data.outSeries,
+              backgroundColor: makeBarGradient(ctx, colors.outTop, colors.outMid, colors.outBottom),
+              hoverBackgroundColor: colors.outHover,
+              borderColor: colors.outBorder,
+              borderWidth: { top: 2, right: 0, bottom: 0, left: 0 },
+              borderRadius: { topLeft: 8, topRight: 8, bottomLeft: 2, bottomRight: 2 },
+              borderSkipped: false,
+              barPercentage: 0.72,
+              categoryPercentage: 0.62,
+              maxBarThickness: 30,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: colors.tooltipBg,
+              borderColor: colors.tooltipBorder,
+              borderWidth: 1,
+              titleColor: colors.tooltipText,
+              bodyColor: colors.tooltipText,
+              padding: 12,
+              cornerRadius: 10,
+              boxPadding: 5,
+              usePointStyle: true,
+            },
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              border: { display: false },
+              ticks: { color: colors.text, font: { family: 'DM Sans', size: 12, weight: '600' } },
+            },
+            y: {
+              beginAtZero: true,
+              grace: '12%',
+              grid: { color: colors.grid, tickBorderDash: [4, 4] },
+              border: { display: false, dash: [4, 4] },
+              ticks: { precision: 0, color: colors.text, font: { family: 'DM Sans', size: 12 } },
+            },
+          },
+        },
+      });
+    }
+
+    renderChart();
+    const observer = new MutationObserver(() => renderChart());
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  })();
+</script>
+{% endif %}
 {% endblock %}
