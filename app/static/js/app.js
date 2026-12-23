@@ -208,6 +208,14 @@
   }
   updateStockPreview();
 
+  // Show platform-appropriate search shortcut (⌘ K on Apple devices, Ctrl K on Windows/Linux).
+  const shortcutEl = document.querySelector('[data-search-shortcut]');
+  if (shortcutEl) {
+    const platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent || '';
+    const isApple = /mac|iphone|ipad|ipod/i.test(platform);
+    shortcutEl.textContent = isApple ? '⌘ K' : 'Ctrl K';
+  }
+
   // Ctrl/Command + K focuses the global product search.
   document.addEventListener('keydown', (event) => {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {

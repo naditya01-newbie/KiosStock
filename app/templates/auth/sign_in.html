@@ -2,10 +2,11 @@
 {% block title %}{{ t('auth.sign_in') }}{% endblock %}
 {% block auth_content %}
 <div class="auth-top-controls">
-  <form class="lang-toggle-form" action="{{ url_for('set_language') }}" method="post">
+  <form class="lang-toggle-form lang-switcher lang-switcher--auth" action="{{ url_for('set_language') }}" method="post" role="group" aria-label="{{ t('nav.switch_language') }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <input type="hidden" name="lang" value="{{ 'id' if current_lang == 'en' else 'en' }}">
-    <button type="submit" class="auth-theme-button" title="{{ t('nav.switch_language') }}"><i class="bi bi-translate"></i><span>{{ current_lang|upper }}</span></button>
+    <span class="lang-switcher-icon" aria-hidden="true"><i class="bi bi-globe2"></i></span>
+    <button type="{{ 'button' if current_lang == 'en' else 'submit' }}" name="lang" value="en" class="lang-option {% if current_lang == 'en' %}is-active{% endif %}" aria-pressed="{{ 'true' if current_lang == 'en' else 'false' }}" title="English">EN</button>
+    <button type="{{ 'button' if current_lang == 'id' else 'submit' }}" name="lang" value="id" class="lang-option {% if current_lang == 'id' %}is-active{% endif %}" aria-pressed="{{ 'true' if current_lang == 'id' else 'false' }}" title="Bahasa Indonesia">ID</button>
   </form>
   <button type="button" class="auth-theme-button" data-theme-value="light"><i class="bi bi-sun"></i><span>{{ t('auth.light') }}</span></button>
   <button type="button" class="auth-theme-button" data-theme-value="dark"><i class="bi bi-moon-stars"></i><span>{{ t('auth.dark') }}</span></button>
