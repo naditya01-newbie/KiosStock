@@ -1597,3 +1597,196 @@ html[data-theme="dark"] .auth-form-wrap {
   }
 }
 
+/* ==========================================================================
+   Definitive Mobile Fixes — Dashboard Tip Banner & Edit/Add Product Form
+   ========================================================================== */
+
+/* Inventory Management Tip Banner: Desktop 2-column grid, Mobile Title -> CTA -> Description */
+.inventory-tip-banner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  column-gap: 16px;
+  row-gap: 4px;
+  align-items: center;
+  padding: 15px 18px;
+}
+.inventory-tip-banner .tip-header {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.inventory-tip-banner .tip-title {
+  color: var(--teal);
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+.inventory-tip-banner .tip-desc {
+  grid-column: 1;
+  grid-row: 2;
+  margin: 0;
+  padding-left: 36px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+.inventory-tip-banner .tip-cta {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  white-space: nowrap;
+}
+
+/* Variant field wrappers: invisible on desktop, clear labeled cards on mobile */
+.variant-editor-row .vf {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.variant-editor-row .vf-label {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  html, body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+  .app-shell,
+  .main-area,
+  .page-container,
+  .product-form-layout,
+  .product-form-main,
+  .product-form-side,
+  .form-card,
+  .variants-form-card,
+  .side-info-card,
+  .variant-summary-card {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0 !important;
+    box-sizing: border-box;
+  }
+
+  /* Dashboard Tip Banner on Mobile: 1. Title, 2. Button, 3. Horizontal description text */
+  .inventory-tip-banner {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 15px;
+  }
+  .inventory-tip-banner .tip-header {
+    order: 1;
+    width: 100%;
+  }
+  .inventory-tip-banner .tip-cta {
+    order: 2;
+    width: 100%;
+    margin: 0;
+    justify-content: center;
+    min-height: 40px;
+  }
+  .inventory-tip-banner .tip-desc {
+    order: 3;
+    width: 100%;
+    padding-left: 0;
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.6;
+    text-align: left;
+  }
+
+  /* Edit & Add Product Page on Mobile: zero horizontal scroll, clean 2-col labeled variant cards */
+  .form-page-heading {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .form-page-heading > div {
+    min-width: 0;
+    flex: 1 1 100%;
+  }
+  .variants-form-card .section-title-row {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .variants-form-card .section-title-row > div {
+    min-width: 0;
+    flex: 1 1 100%;
+  }
+  .variants-form-card .section-title-row p {
+    max-width: 100%;
+  }
+  .variants-form-card .section-title-row > .btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .variant-editor-rows {
+    overflow-x: visible !important;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+  }
+  .variant-editor-row {
+    min-width: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    gap: 10px !important;
+    padding: 12px !important;
+    border: 1px solid var(--line) !important;
+    border-radius: 12px;
+    background: var(--surface-2);
+    align-items: end;
+  }
+  .variant-editor-row .vf {
+    min-width: 0;
+    width: 100%;
+    gap: 4px;
+  }
+  .variant-editor-row .vf-name {
+    grid-column: 1 / -1;
+  }
+  .variant-editor-row .vf-label {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    color: var(--muted);
+  }
+  .variant-editor-row .form-control,
+  .variant-editor-row .form-select {
+    font-size: 13px !important;
+    padding: 8px 10px !important;
+    min-height: 40px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box;
+  }
+  .variant-editor-row .remove-variant-label,
+  .variant-editor-row .remove-new-variant {
+    grid-column: 1 / -1;
+    justify-self: end;
+    width: auto;
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+}
+
+

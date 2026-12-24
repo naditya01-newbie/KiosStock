@@ -96,7 +96,14 @@
     {% endif %}
   </section>
 </div>
-<div class="inventory-tip-banner"><span class="tip-icon"><i class="bi bi-info-circle"></i></span><div><strong>{{ t('dashboard.tip_title') }}</strong><p>{{ t('dashboard.tip_desc') }}</p></div><a href="{{ url_for('inventory.record') }}" class="btn btn-outline-teal">{{ t('dashboard.record_cta') }}</a></div>
+<div class="inventory-tip-banner">
+  <div class="tip-header">
+    <span class="tip-icon"><i class="bi bi-info-circle"></i></span>
+    <strong class="tip-title">{{ t('dashboard.tip_title') }}</strong>
+  </div>
+  <a href="{{ url_for('inventory.record') }}" class="btn btn-outline-teal tip-cta">{{ t('dashboard.record_cta') }}</a>
+  <p class="tip-desc">{{ t('dashboard.tip_desc') }}</p>
+</div>
 {% endblock %}
 
 {% block scripts %}
