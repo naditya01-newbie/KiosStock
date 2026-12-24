@@ -420,11 +420,12 @@ html[data-theme="dark"] .badge-adjustment { color: #adc0f5; background: #253452;
   .topbar-theme { display: none; }
   .summary-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .dashboard-content-grid { grid-template-columns: 1fr; }
-  .product-form-layout { grid-template-columns: 1fr; }
-  .product-form-side { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .product-form-layout { grid-template-columns: minmax(0, 1fr); }
+  .product-form-main, .product-form-side, .record-layout > * { min-width: 0; }
+  .product-form-side { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .form-actions { grid-column: 1 / -1; }
-  .record-layout { grid-template-columns: 1fr; }
-  .record-side-column { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .record-layout { grid-template-columns: minmax(0, 1fr); }
+  .record-side-column { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .auth-shell { padding: 25px; }
   .auth-layout { min-height: 570px; }
   .auth-brand-panel { min-height: 570px; }
@@ -532,8 +533,54 @@ html[data-theme="dark"] .badge-adjustment { color: #adc0f5; background: #253452;
 .product-delete-link { border: 0; background: transparent; color: var(--muted); font-size: 8px; font-weight: 700; padding: 0; cursor: pointer; }
 .product-delete-link:hover { color: var(--danger); }
 @media (max-width: 700px) {
-  .variant-editor-rows { overflow-x: auto; padding-bottom: 4px; }
-  .variant-editor-row { min-width: 650px; }
+  html, body { overflow-x: clip; }
+  .main-area, .page-container, .product-form-layout, .product-form-main, .product-form-side, .form-card {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .variant-editor-rows {
+    overflow-x: visible;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-bottom: 0;
+  }
+  .variant-editor-row {
+    min-width: 0 !important;
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface-2);
+    align-items: center;
+  }
+  .variant-editor-row input[name="variant_name[]"] {
+    grid-column: 1 / -1;
+  }
+  .variant-editor-row .form-control,
+  .variant-editor-row .form-select {
+    font-size: 13px !important;
+    padding: 8px 10px !important;
+    min-height: 40px;
+    width: 100%;
+    min-width: 0;
+  }
+  .variant-editor-row .remove-variant-label,
+  .variant-editor-row .remove-new-variant {
+    grid-column: 1 / -1;
+    justify-self: end;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
 }
 
 /* Modern segmented pill language switcher in navbar & auth */
