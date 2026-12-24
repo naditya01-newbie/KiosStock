@@ -463,8 +463,11 @@ html[data-theme="dark"] .badge-adjustment { color: #adc0f5; background: #253452;
   .status-pill { font-size: 7px; padding: 4px 6px; }
   .activity-amount { min-width: 57px; font-size: 9px; }
   .activity-amount small { font-size: 7px; }
-  .inventory-tip-banner { align-items: flex-start; flex-wrap: wrap; padding: 11px; }
-  .inventory-tip-banner .btn { margin-left: 37px; }
+  .inventory-tip-banner { align-items: flex-start; flex-wrap: wrap; padding: 14px; gap: 10px 12px; }
+  .inventory-tip-banner > div { flex: 1 1 calc(100% - 40px); min-width: 0; }
+  .inventory-tip-banner strong { display: block; font-size: 13.5px; line-height: 1.35; }
+  .inventory-tip-banner p { font-size: 12px; line-height: 1.5; margin-top: 4px; }
+  .inventory-tip-banner .btn { margin-left: 0; width: 100%; justify-content: center; margin-top: 2px; }
   .filter-toolbar, .history-filter-card { flex-wrap: wrap; padding: 9px; gap: 7px; }
   .filter-toolbar .search-field, .history-search { flex: 1 1 100%; }
   .filter-select { flex: 1 1 calc(50% - 5px); width: calc(50% - 5px); min-width: 0; }
