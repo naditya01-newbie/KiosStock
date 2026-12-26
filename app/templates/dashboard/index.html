@@ -35,17 +35,52 @@
 <section class="content-card chart-card">
   <div class="card-heading chart-card-heading">
     <div>
-      <h2>{{ t('dashboard.chart_title') }}</h2>
-      <p>{{ t('dashboard.chart_desc') }}</p>
+      <h2>{{ chart_title }}</h2>
+      <p>{{ chart_desc }}</p>
     </div>
-    <div class="chart-summary-pills">
-      <span class="chart-pill chart-pill-in"><span class="chart-dot dot-in"></span>{{ t('dashboard.chart_in') }}: <strong>+{{ total_in_7d|int if total_in_7d == total_in_7d|int else total_in_7d }}</strong></span>
-      <span class="chart-pill chart-pill-out"><span class="chart-dot dot-out"></span>{{ t('dashboard.chart_out') }}: <strong>−{{ total_out_7d|int if total_out_7d == total_out_7d|int else total_out_7d }}</strong></span>
+    <div class="chart-header-controls">
+      <div class="chart-summary-pills">
+        <span class="chart-pill chart-pill-in"><span class="chart-dot dot-in"></span>{{ t('dashboard.chart_in') }}: <strong>+{{ total_in_7d|int if total_in_7d == total_in_7d|int else total_in_7d }}</strong></span>
+        <span class="chart-pill chart-pill-out"><span class="chart-dot dot-out"></span>{{ t('dashboard.chart_out') }}: <strong>−{{ total_out_7d|int if total_out_7d == total_out_7d|int else total_out_7d }}</strong></span>
+      </div>
+      <div class="dropdown chart-range-dropdown">
+        <button class="chart-range-btn" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="{{ t('dashboard.range_aria') }}" title="{{ t('dashboard.range_aria') }}">
+          <i class="bi bi-calendar3"></i>
+          <span>{{ range_short_label }}</span>
+          <i class="bi bi-chevron-down chart-range-caret"></i>
+        </button>
+        <div class="dropdown-menu dropdown-menu-end chart-range-menu">
+          <div class="chart-range-presets">
+            {% for key in ['7d', '14d', '21d', '30d', '60d', '90d'] %}
+              <a class="chart-range-item {% if selected_range == key %}is-active{% endif %}" href="{{ url_for('dashboard.index', range=key) }}">
+                <span>{{ t('dashboard.range_' ~ key) }}</span>
+                {% if selected_range == key %}<i class="bi bi-check2"></i>{% endif %}
+              </a>
+            {% endfor %}
+          </div>
+          <div class="chart-range-divider"></div>
+          <form class="chart-range-custom" method="get" action="{{ url_for('dashboard.index') }}">
+            <input type="hidden" name="range" value="custom">
+            <div class="chart-range-custom-title"><i class="bi bi-sliders2"></i> {{ t('dashboard.range_custom_title') }}</div>
+            <div class="chart-range-dates">
+              <label>
+                <span>{{ t('dashboard.range_from') }}</span>
+                <input type="date" name="start" class="form-control form-control-sm" value="{{ chart_start_str }}" max="{{ today_str }}" required>
+              </label>
+              <label>
+                <span>{{ t('dashboard.range_to') }}</span>
+                <input type="date" name="end" class="form-control form-control-sm" value="{{ chart_end_str }}" max="{{ today_str }}" required>
+              </label>
+            </div>
+            <button type="submit" class="btn btn-primary-teal btn-sm w-100">{{ t('dashboard.range_apply') }}</button>
+          </form>
+        </div>
+      </div>
     </div>
   </div>
   {% if chart_data.hasData %}
     <div class="chart-canvas-wrap">
-      <canvas id="stockMovementChart" aria-label="{{ t('dashboard.chart_title') }}"></canvas>
+      <canvas id="stockMovementChart" aria-label="{{ chart_title }}"></canvas>
     </div>
   {% else %}
     <div class="empty-state compact-empty">
@@ -206,7 +241,13 @@
             x: {
               grid: { display: false },
               border: { display: false },
-              ticks: { color: colors.text, font: { family: 'DM Sans', size: 12, weight: '600' } },
+              ticks: {
+                color: colors.text,
+                autoSkip: true,
+                maxTicksLimit: 10,
+                maxRotation: 0,
+                font: { family: 'DM Sans', size: 11.5, weight: '600' },
+              },
             },
             y: {
               beginAtZero: true,
